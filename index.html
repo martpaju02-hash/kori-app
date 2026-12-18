@@ -1,0 +1,3980 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kori" />
+  <meta name="application-name" content="Kori" />
+  <title>Kori — Pere poenimekiri</title>
+
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="pwa-favicon" rel="icon" type="image/png" sizes="192x192" href="" />
+
+  <!-- Sünkroonne 3D-läikega PNG-ikoonide, standalone manifesti ja Service Workeri käivitus -->
+  <script>
+    (function bootstrapKoriPwa() {
+      function renderGlossyBagPng(size, roundedMask) {
+        try {
+          var canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          var ctx = canvas.getContext("2d");
+          if (!ctx) return "";
+
+          ctx.save();
+          if (roundedMask) {
+            var r = size * 0.225;
+            ctx.beginPath();
+            ctx.moveTo(r, 0);
+            ctx.lineTo(size - r, 0);
+            ctx.quadraticCurveTo(size, 0, size, r);
+            ctx.lineTo(size, size - r);
+            ctx.quadraticCurveTo(size, size, size - r, size);
+            ctx.lineTo(r, size);
+            ctx.quadraticCurveTo(0, size, 0, size - r);
+            ctx.lineTo(0, r);
+            ctx.quadraticCurveTo(0, 0, r, 0);
+            ctx.closePath();
+            ctx.clip();
+          }
+
+          // Smaragd-türkiis taustagradient
+          var bg = ctx.createLinearGradient(0, size, size, 0);
+          bg.addColorStop(0, "#064e3b");
+          bg.addColorStop(0.5, "#10b981");
+          bg.addColorStop(1, "#2dd4bf");
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, size, size);
+
+          // Sisemine valgushelendus
+          var glow = ctx.createRadialGradient(
+            size * 0.30, size * 0.22, size * 0.04,
+            size * 0.50, size * 0.50, size * 0.74
+          );
+          glow.addColorStop(0, "rgba(255, 255, 255, 0.48)");
+          glow.addColorStop(0.55, "rgba(110, 231, 183, 0.18)");
+          glow.addColorStop(1, "rgba(6, 78, 59, 0.28)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, size, size);
+
+          // Ülaserva klaasjas kumerpeegeldus
+          var dome = ctx.createLinearGradient(0, 0, 0, size * 0.54);
+          dome.addColorStop(0, "rgba(255, 255, 255, 0.60)");
+          dome.addColorStop(0.65, "rgba(255, 255, 255, 0.12)");
+          dome.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = dome;
+          ctx.beginPath();
+          ctx.ellipse(size * 0.5, size * 0.14, size * 0.62, size * 0.35, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Ruumiline valge ostukott ja kuldne säde
+          var s = size / 512;
+          ctx.save();
+          ctx.scale(s, s);
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+
+          ctx.shadowColor = "rgba(4, 78, 56, 0.36)";
+          ctx.shadowBlur = 24;
+          ctx.shadowOffsetY = 12;
+
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 26;
+          ctx.beginPath();
+          ctx.arc(256, 186, 54, Math.PI, 0, false);
+          ctx.stroke();
+
+          var bag = ctx.createLinearGradient(140, 190, 380, 390);
+          bag.addColorStop(0, "#ffffff");
+          bag.addColorStop(1, "#ecfdf5");
+          ctx.fillStyle = bag;
+          ctx.beginPath();
+          ctx.moveTo(154, 194);
+          ctx.lineTo(358, 194);
+          ctx.quadraticCurveTo(380, 194, 384, 216);
+          ctx.lineTo(404, 354);
+          ctx.quadraticCurveTo(408, 386, 374, 386);
+          ctx.lineTo(138, 386);
+          ctx.quadraticCurveTo(104, 386, 108, 354);
+          ctx.lineTo(128, 216);
+          ctx.quadraticCurveTo(132, 194, 154, 194);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.shadowColor = "transparent";
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetY = 0;
+
+          ctx.strokeStyle = "#059669";
+          ctx.lineWidth = 24;
+          ctx.beginPath();
+          ctx.arc(256, 266, 48, 0.16 * Math.PI, 0.84 * Math.PI, false);
+          ctx.stroke();
+
+          var star = ctx.createRadialGradient(396, 122, 2, 396, 122, 28);
+          star.addColorStop(0, "#ffffff");
+          star.addColorStop(0.55, "#fef08a");
+          star.addColorStop(1, "#facc15");
+          ctx.fillStyle = star;
+          ctx.beginPath();
+          var sx = 396, sy = 122, sr = 26;
+          ctx.moveTo(sx, sy - sr);
+          ctx.quadraticCurveTo(sx, sy, sx + sr, sy);
+          ctx.quadraticCurveTo(sx, sy, sx, sy + sr);
+          ctx.quadraticCurveTo(sx, sy, sx - sr, sy);
+          ctx.quadraticCurveTo(sx, sy, sx, sy - sr);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.restore();
+          ctx.restore();
+          return canvas.toDataURL("image/png");
+        } catch (err) {
+          return "";
+        }
+      }
+
+      var png180 = renderGlossyBagPng(180, false);
+      var png192Any = renderGlossyBagPng(192, true);
+      var png192Mask = renderGlossyBagPng(192, false);
+      var png512Any = renderGlossyBagPng(512, true);
+      var png512Mask = renderGlossyBagPng(512, false);
+
+      window.__KORI_ICON_URL__ = png192Any || png180 || "";
+
+      if (png180) {
+        var appleIcon = document.getElementById("pwa-apple-icon");
+        if (appleIcon) appleIcon.setAttribute("href", png180);
+      }
+      if (png192Any) {
+        var favIcon = document.getElementById("pwa-favicon");
+        if (favIcon) favIcon.setAttribute("href", png192Any);
+      }
+
+      var manifestObj = {
+        name: "Kori — Pere poenimekiri",
+        short_name: "Kori",
+        description: "Liquid Glass pere poenimekiri reaalajas sünkrooniga",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        display_override: ["standalone", "minimal-ui"],
+        orientation: "portrait",
+        background_color: "#e6f4f1",
+        theme_color: "#10b981",
+        icons: png192Any && png512Any ? [
+          { src: png192Any, sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: png192Mask, sizes: "192x192", type: "image/png", purpose: "maskable" },
+          { src: png512Any, sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: png512Mask, sizes: "512x512", type: "image/png", purpose: "maskable" }
+        ] : []
+      };
+
+      var manifestEl = document.getElementById("pwa-manifest");
+      if (manifestEl) {
+        manifestEl.setAttribute(
+          "href",
+          "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj))
+        );
+      }
+
+      window.__KORI_SW_REG__ = null;
+
+      var isSecureContext =
+        window.location &&
+        (window.location.protocol === "https:" ||
+          window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1");
+
+      if ("serviceWorker" in navigator && isSecureContext) {
+        var swSource = [
+          "var CACHE = 'kori-liquid-v10';",
+          "self.addEventListener('install', function(e) { self.skipWaiting(); });",
+          "self.addEventListener('activate', function(e) { e.waitUntil(self.clients.claim()); });",
+          "self.addEventListener('push', function(e) {",
+          "  var data = {};",
+          "  try { data = e.data ? e.data.json() : {}; } catch (err) { data = { body: e.data ? e.data.text() : '' }; }",
+          "  var title = data.title || 'Kori — Pere poenimekiri';",
+          "  var opts = {",
+          "    body: data.body || 'Poenimekirja lisati uus toode!',",
+          "    icon: data.icon || undefined,",
+          "    badge: data.badge || undefined,",
+          "    tag: data.tag || 'kori-push',",
+          "    renotify: true,",
+          "    vibrate: [120, 60, 120]",
+          "  };",
+          "  e.waitUntil(self.registration.showNotification(title, opts));",
+          "});",
+          "self.addEventListener('notificationclick', function(e) {",
+          "  e.notification.close();",
+          "  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list) {",
+          "    for (var i = 0; i < list.length; i++) {",
+          "      if ('focus' in list[i]) return list[i].focus();",
+          "    }",
+          "    if (self.clients.openWindow) return self.clients.openWindow('./');",
+          "  }));",
+          "});",
+          "self.addEventListener('fetch', function(e) {",
+          "  if (e.request.method !== 'GET') return;",
+          "  e.respondWith(fetch(e.request).then(function(res) {",
+          "    var copy = res.clone();",
+          "    caches.open(CACHE).then(function(c) { c.put(e.request, copy); }).catch(function(){});",
+          "    return res;",
+          "  }).catch(function() { return caches.match(e.request); }));",
+          "});"
+        ].join("\n");
+
+        function registerInlineSwFallback() {
+          try {
+            var blob = new Blob([swSource], { type: "application/javascript" });
+            var blobUrl = URL.createObjectURL(blob);
+            return navigator.serviceWorker.register(blobUrl, { scope: "./" }).then(function (reg) {
+              window.__KORI_SW_REG__ = reg;
+              return reg;
+            });
+          } catch (e) {
+            return Promise.reject(e);
+          }
+        }
+
+        navigator.serviceWorker.register("./sw.js", { scope: "./" })
+          .then(function (reg) {
+            window.__KORI_SW_REG__ = reg;
+          })
+          .catch(function () {
+            registerInlineSwFallback().catch(function () {});
+          });
+      }
+    })();
+  </script>
+
+  <style>
+    /* =====================================================================
+       1. LIQUID GLASS DISAINISÜSTEEM & KEVAD-FÜÜSIKA (--spring)
+       ===================================================================== */
+    :root {
+      --bg-base: #e6f4f1;
+      --glass-surface: rgba(255, 255, 255, 0.72);
+      --glass-surface-strong: rgba(255, 255, 255, 0.90);
+      --glass-surface-soft: rgba(255, 255, 255, 0.54);
+      --glass-border: rgba(255, 255, 255, 0.84);
+      --glass-border-subtle: rgba(15, 23, 42, 0.08);
+      --glass-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.88), inset 1px 0 0 0 rgba(255, 255, 255, 0.52), inset 0 0 0 1px rgba(255, 255, 255, 0.30);
+      --glass-shadow: 0 12px 32px rgba(6, 78, 59, 0.09), 0 2px 8px rgba(15, 23, 42, 0.04);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #10b981;
+      --primary-dark: #047857;
+      --primary-soft: rgba(16, 185, 129, 0.16);
+      --primary-border: rgba(16, 185, 129, 0.36);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --blob-1: rgba(16, 185, 129, 0.42);
+      --blob-2: rgba(45, 212, 191, 0.38);
+      --blob-3: rgba(167, 243, 208, 0.56);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg-base: #070d19;
+      --glass-surface: rgba(18, 29, 48, 0.74);
+      --glass-surface-strong: rgba(14, 23, 40, 0.91);
+      --glass-surface-soft: rgba(30, 45, 72, 0.52);
+      --glass-border: rgba(167, 243, 208, 0.18);
+      --glass-border-subtle: rgba(255, 255, 255, 0.08);
+      --glass-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.20), inset 1px 0 0 0 rgba(110, 231, 183, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+      --glass-shadow: 0 14px 38px rgba(0, 0, 0, 0.46), 0 2px 10px rgba(0, 0, 0, 0.28);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #10b981;
+      --primary-dark: #34d399;
+      --primary-soft: rgba(16, 185, 129, 0.20);
+      --primary-border: rgba(52, 211, 153, 0.38);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --blob-1: rgba(16, 185, 129, 0.28);
+      --blob-2: rgba(20, 184, 166, 0.24);
+      --blob-3: rgba(6, 95, 70, 0.36);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 15px;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(220px + env(safe-area-inset-bottom, 16px));
+      transition: background-color 0.4s var(--spring), color 0.3s ease;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Hõljuvad taustavalguskerad Liquid Glass murdumiseks */
+    .ambient-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .mesh-blob {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(74px);
+      opacity: 0.9;
+      will-change: transform;
+    }
+
+    .mesh-blob-1 {
+      width: 340px;
+      height: 340px;
+      top: -60px;
+      left: -60px;
+      background: var(--blob-1);
+      animation: driftOne 18s ease-in-out infinite alternate;
+    }
+
+    .mesh-blob-2 {
+      width: 380px;
+      height: 380px;
+      top: 28%;
+      right: -90px;
+      background: var(--blob-2);
+      animation: driftTwo 22s ease-in-out infinite alternate;
+    }
+
+    .mesh-blob-3 {
+      width: 360px;
+      height: 360px;
+      bottom: -80px;
+      left: 12%;
+      background: var(--blob-3);
+      animation: driftThree 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes driftOne {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(55px, 45px, 0) scale(1.12); }
+    }
+
+    @keyframes driftTwo {
+      0% { transform: translate3d(0, 0, 0) scale(1.05); }
+      100% { transform: translate3d(-60px, -40px, 0) scale(0.95); }
+    }
+
+    @keyframes driftThree {
+      0% { transform: translate3d(0, 0, 0) scale(0.98); }
+      100% { transform: translate3d(40px, -50px, 0) scale(1.1); }
+    }
+
+    /* =====================================================================
+       2. RAKENDUSESISENE LIQUID GLASS PUSH-TEAVITUSBÄNNER
+       ===================================================================== */
+    .inapp-push-banner {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      width: calc(100vw - 24px);
+      max-width: 440px;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 14px;
+      border-radius: 20px;
+      background: var(--glass-surface-strong);
+      backdrop-filter: blur(26px) saturate(195%);
+      -webkit-backdrop-filter: blur(26px) saturate(195%);
+      border: 1.5px solid var(--primary-border);
+      box-shadow: 0 18px 42px rgba(6, 78, 59, 0.24), var(--glass-specular);
+      transform: translate3d(-50%, -140%, 0) scale(0.94);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.48s var(--spring), opacity 0.34s ease;
+      will-change: transform, opacity;
+      cursor: pointer;
+    }
+
+    .inapp-push-banner.show {
+      transform: translate3d(-50%, 0, 0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .push-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.30);
+    }
+
+    .push-icon-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .push-text-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .push-head-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 1px;
+    }
+
+    .push-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .push-time {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      flex-shrink: 0;
+    }
+
+    .push-body {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.32;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* =====================================================================
+       3. KOMPAKTNE JA ÕHULINE PÄIS
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--glass-surface-strong);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border-bottom: 1px solid var(--glass-border);
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06), inset 0 -1px 0 var(--glass-border-subtle);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .topbar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-logo-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-profile-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.24s var(--spring);
+    }
+
+    .header-profile-trigger:active {
+      transform: scale(0.95);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #f59e0b;
+      flex-shrink: 0;
+      transition: background-color 0.35s var(--spring), box-shadow 0.35s var(--spring);
+    }
+
+    .sync-dot.online {
+      background: #10b981;
+      box-shadow: 0 0 0 2.5px rgba(16, 185, 129, 0.25);
+    }
+
+    .sync-dot.offline {
+      background: #ef4444;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .glass-pill-btn {
+      border: 1px solid var(--glass-border);
+      background: var(--glass-surface-soft);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      box-shadow: var(--glass-specular);
+      color: var(--text);
+      min-height: 40px;
+      min-width: 40px;
+      padding: 0 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.26s var(--spring), background-color 0.22s ease;
+      will-change: transform;
+    }
+
+    .glass-pill-btn:active {
+      transform: scale(0.93);
+    }
+
+    .glass-pill-btn.emerald {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary-dark);
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+
+    /* =====================================================================
+       4. ACTION-RIBAD: LISA AVAEKRAANILE & LUBA TELEFONI TEAVITUSED
+       ===================================================================== */
+    .action-banner {
+      background: linear-gradient(135deg, rgba(6, 95, 70, 0.92), rgba(5, 150, 105, 0.88));
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      box-shadow: 0 10px 26px rgba(6, 95, 70, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      display: none;
+      animation: glideIn 0.42s var(--spring) forwards;
+    }
+
+    .action-banner.notif-theme {
+      background: linear-gradient(135deg, rgba(30, 64, 175, 0.90), rgba(14, 116, 144, 0.88));
+      box-shadow: 0 10px 26px rgba(14, 116, 144, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .action-banner.show {
+      display: block;
+    }
+
+    @keyframes glideIn {
+      from { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.97); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    .banner-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .banner-desc {
+      font-size: 12.5px;
+      opacity: 0.95;
+      line-height: 1.4;
+    }
+
+    .banner-diag {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 12px;
+      line-height: 1.38;
+      display: none;
+    }
+
+    .banner-diag.show {
+      display: block;
+    }
+
+    .banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .banner-primary-btn {
+      background: #ffffff;
+      color: #065f46;
+      border: none;
+      border-radius: 11px;
+      min-height: 40px;
+      padding: 0 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.24s var(--spring);
+    }
+
+    .action-banner.notif-theme .banner-primary-btn {
+      color: #1e3a8a;
+    }
+
+    .banner-primary-btn:active {
+      transform: scale(0.94);
+    }
+
+    .banner-close-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 11px;
+      min-height: 40px;
+      padding: 0 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.24s var(--spring);
+    }
+
+    .banner-close-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Libiseva liuguriga kategooriafilter */
+    .cat-filter-scroll {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: var(--glass-surface);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), var(--glass-specular);
+      border-radius: 15px;
+      padding: 4px;
+      margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cat-filter-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    #cat-filter-glider {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      height: calc(100% - 8px);
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-radius: 11px;
+      z-index: 0;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+      transition: transform 0.45s var(--spring), width 0.45s var(--spring);
+      will-change: transform, width;
+    }
+
+    .cat-filter-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 11px;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.28s ease, transform 0.22s var(--spring);
+    }
+
+    .cat-filter-btn:active {
+      transform: scale(0.95);
+    }
+
+    .cat-filter-btn.active {
+      color: #ffffff;
+    }
+
+    .glass-input, .glass-select {
+      width: 100%;
+      min-height: 44px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--glass-surface-soft);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+      border-radius: 13px;
+      padding: 9px 12px;
+      transition: border-color 0.25s ease, box-shadow 0.28s var(--spring), background-color 0.25s ease;
+    }
+
+    .glass-input:focus, .glass-select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--glass-surface-strong);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.20);
+    }
+
+    /* =====================================================================
+       5. HÕLJUV ALUMINE JUHTPANEEL + ÜHE PUUDUTUSEGA KIIRVALIKUD
+       ===================================================================== */
+    .floating-composer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      padding: 9px 12px calc(9px + env(safe-area-inset-bottom, 0px));
+      background: var(--glass-surface-strong);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border-top: 1px solid var(--glass-border);
+      box-shadow: 0 -8px 32px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .composer-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .quick-pick-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 1px 0;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .quick-pick-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .quick-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1.5px solid var(--glass-border);
+      background: var(--glass-surface-soft);
+      box-shadow: var(--glass-specular);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.25s var(--spring), background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+      will-change: transform;
+    }
+
+    .quick-chip:active {
+      transform: scale(0.92);
+    }
+
+    .quick-chip.in-cart {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .quick-chip-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      animation: badgePop 0.34s var(--spring) forwards;
+    }
+
+    @keyframes badgePop {
+      0% { transform: scale(0.5); }
+      70% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    .composer-main-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 7px;
+    }
+
+    .composer-sub-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .primary-submit-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 13px;
+      padding: 0 16px;
+      min-height: 44px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.25s var(--spring), box-shadow 0.25s ease;
+    }
+
+    .primary-submit-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* =====================================================================
+       6. KOKKUVOLDITAVAD KATEGOORIAGRUPID & ÕHULISED TOOTEKAARDID
+       ===================================================================== */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 10px 2px 8px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .danger-btn {
+      border: 1px solid var(--glass-border);
+      background: var(--glass-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 700;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: transform 0.25s var(--spring), background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .danger-btn:active {
+      transform: scale(0.94);
+    }
+
+    .danger-btn.armed {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .category-groups-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cat-group-box {
+      background: var(--glass-surface-soft);
+      backdrop-filter: blur(18px) saturate(170%);
+      -webkit-backdrop-filter: blur(18px) saturate(170%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), var(--glass-specular);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: background-color 0.25s ease;
+    }
+
+    .cat-group-header {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 11px 14px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.2s ease;
+    }
+
+    .cat-group-header:active {
+      background: var(--primary-soft);
+    }
+
+    .cat-group-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 800;
+      min-width: 0;
+    }
+
+    .cat-group-badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .cat-group-chevron {
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: transform 0.34s var(--spring);
+      flex-shrink: 0;
+    }
+
+    .cat-group-box.collapsed .cat-group-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .cat-group-body-wrap {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 0.38s var(--spring), opacity 0.28s ease;
+      opacity: 1;
+    }
+
+    .cat-group-box.collapsed .cat-group-body-wrap {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+
+    .cat-group-body-inner {
+      overflow: hidden;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 2px 10px 10px;
+    }
+
+    .bought-item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .item-card {
+      background: var(--glass-surface);
+      backdrop-filter: blur(20px) saturate(175%);
+      -webkit-backdrop-filter: blur(20px) saturate(175%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 6px 20px rgba(6, 78, 59, 0.06), var(--glass-specular);
+      border-radius: 16px;
+      padding: 11px 12px;
+      will-change: transform, opacity;
+      transform-origin: center top;
+      transition: background-color 0.28s ease, opacity 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .item-card.is-bought {
+      opacity: 0.72;
+      background: var(--glass-surface-soft);
+    }
+
+    .item-header-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-btn {
+      width: 44px;
+      height: 44px;
+      margin-left: -8px;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.25s var(--spring);
+    }
+
+    .check-btn:active {
+      transform: scale(0.88);
+    }
+
+    .check-box-visual {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      border: 2px solid var(--primary-border);
+      background: var(--glass-surface-soft);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.28s var(--spring);
+    }
+
+    .item-card.is-bought .check-box-visual {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: transparent;
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.34);
+      transform: scale(1.04);
+    }
+
+    .item-title-area {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .item-name {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.28;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+
+    .item-card.is-bought .item-name {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .item-note {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .del-item-btn {
+      width: 44px;
+      height: 44px;
+      margin-right: -8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 16px;
+      border-radius: 11px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.2s var(--spring), background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .del-item-btn:active {
+      transform: scale(0.88);
+    }
+
+    .del-item-btn:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .item-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      padding-left: 34px;
+    }
+
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .cat-tag {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary-dark);
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .who-tag {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 140px;
+    }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      background: var(--glass-surface-soft);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 1px;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.2s var(--spring), background-color 0.2s ease;
+    }
+
+    .qty-btn:active {
+      transform: scale(0.88);
+      background: var(--primary-soft);
+    }
+
+    .qty-val {
+      min-width: 24px;
+      text-align: center;
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+
+    .reactions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--glass-border-subtle);
+    }
+
+    .react-btn {
+      border: 1px solid var(--glass-border);
+      background: var(--glass-surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 36px;
+      min-width: 44px;
+      padding: 0 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.24s var(--spring), background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .react-btn:active {
+      transform: scale(0.88);
+    }
+
+    .react-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary-dark);
+    }
+
+    .floating-emoji {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 26px;
+      transform: translate(-50%, -50%);
+      animation: floatEmojiUp 0.85s var(--spring) forwards;
+    }
+
+    @keyframes floatEmojiUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+      50% { opacity: 1; transform: translate(-50%, -160%) scale(1.32); }
+      100% { opacity: 0; transform: translate(-50%, -240%) scale(0.95); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 14.5px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px dashed var(--glass-border);
+      border-radius: 20px;
+    }
+
+    /* =====================================================================
+       7. PROFIILI- JA PERESEADETE MODAAL (MAHUB 100% EKRAANILE, EI KERI KÜLJELE)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(7, 13, 25, 0.50);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.34s var(--spring), visibility 0.34s var(--spring);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .glass-modal {
+      width: calc(100vw - 24px);
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--glass-surface-strong);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28), var(--glass-specular);
+      border-radius: 24px;
+      padding: 16px;
+      transform: translate3d(0, 24px, 0) scale(0.95);
+      transition: transform 0.42s var(--spring);
+      will-change: transform;
+    }
+
+    .modal-backdrop.open .glass-modal {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .avatar-filter-bar {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3px;
+      margin-bottom: 10px;
+      padding: 3px;
+      background: var(--glass-surface-soft);
+      border: 1px solid var(--glass-border);
+      border-radius: 13px;
+    }
+
+    #avatar-cat-glider {
+      position: absolute;
+      top: 3px;
+      left: 0;
+      height: calc(100% - 6px);
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-radius: 10px;
+      z-index: 0;
+      pointer-events: none;
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.26);
+      transition: transform 0.42s var(--spring), width 0.42s var(--spring);
+      will-change: transform, width;
+    }
+
+    .avatar-cat-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      min-height: 34px;
+      padding: 0 4px;
+      border-radius: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      transition: color 0.25s ease, transform 0.2s var(--spring);
+    }
+
+    .avatar-cat-btn:active {
+      transform: scale(0.95);
+    }
+
+    .avatar-cat-btn.active {
+      color: #ffffff;
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 6px;
+      margin-bottom: 14px;
+    }
+
+    .avatar-option {
+      aspect-ratio: 1;
+      width: 100%;
+      min-width: 0;
+      border-radius: 13px;
+      border: 1.5px solid var(--glass-border);
+      background: var(--glass-surface-soft);
+      box-shadow: var(--glass-specular);
+      font-size: 21px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.26s var(--spring), background-color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .avatar-option:active {
+      transform: scale(0.88);
+    }
+
+    .avatar-option.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.26);
+      transform: scale(1.06);
+    }
+
+    .modal-presence-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .presence-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--glass-surface-soft);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+    }
+
+    .presence-pill.is-me {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary-dark);
+    }
+
+    .modal-inline-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+
+    .notif-control-card {
+      background: var(--glass-surface-soft);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .notif-control-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .notif-diag-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      margin-top: 7px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: calc(68px + env(safe-area-inset-top, 0px));
+      transform: translate3d(-50%, -22px, 0) scale(0.95);
+      background: rgba(15, 23, 42, 0.90);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 120;
+      transition: transform 0.38s var(--spring), opacity 0.28s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hõljuvad taustavalguskerad -->
+  <div class="ambient-mesh" aria-hidden="true">
+    <div class="mesh-blob mesh-blob-1"></div>
+    <div class="mesh-blob mesh-blob-2"></div>
+    <div class="mesh-blob mesh-blob-3"></div>
+  </div>
+
+  <!-- Rakendusesisene Liquid Glass Push-teavitusbänner -->
+  <div class="inapp-push-banner" id="inapp-push-banner" role="alert" aria-live="assertive" onclick="hideInAppPushBanner()">
+    <div class="push-icon-box" id="push-icon-container" aria-hidden="true"></div>
+    <div class="push-text-col">
+      <div class="push-head-line">
+        <span class="push-title" id="push-banner-title">Kori teavitus</span>
+        <span class="push-time">PRAEGU</span>
+      </div>
+      <div class="push-body" id="push-banner-body">Uus toode lisati poenimekirja.</div>
+    </div>
+  </div>
+
+  <!-- Kompaktne klaasjas päis -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo-wrap" id="header-logo-container" aria-hidden="true"></div>
+        <div class="brand-title-wrap">
+          <div class="brand-title" id="list-title-display" onclick="openProfileModal()">Kori</div>
+          <button type="button" class="header-profile-trigger" id="header-profile-btn" onclick="openProfileModal()" title="Muuda oma nime, ikooni või pere koodi">
+            <span class="sync-dot" id="sync-dot"></span>
+            <span id="header-profile-label">🛒 Pereliige · KORI-0000 ✎</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="glass-pill-btn emerald" id="open-install-btn" style="display:none;" onclick="showInstallHelp(true)">📲 Äpiks</button>
+        <button type="button" class="glass-pill-btn" onclick="shareRoomLink()" title="Jaga pere kutse linki">🔗 Jaga</button>
+        <button type="button" class="glass-pill-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Vaheta heledat ja tumedat teemat">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. Avaekraani paigaldamise riba -->
+    <section class="action-banner" id="install-banner" aria-live="polite">
+      <div class="banner-title">📲 Lisa Kori avaekraanile täisekraan-äpina</div>
+      <div class="banner-desc" id="install-instructions">
+        Ava brauseri menüü (<strong>⋮</strong> paremal ülal) ja vali <strong>„Lisa avaekraanile”</strong> või <strong>„Installi rakendus”</strong> — nii avaneb Kori ilma aadressiribata ja uue ikooniga.
+      </div>
+      <div class="banner-actions">
+        <button type="button" class="banner-primary-btn" id="native-install-btn" style="display:none;" onclick="triggerNativeInstall()">Lisa avaekraanile</button>
+        <button type="button" class="banner-close-btn" onclick="dismissInstallHelp()">Selge, peida</button>
+      </div>
+    </section>
+
+    <!-- 2. Telefoni teavituste lubamise riba (alati nähtav, kuni teavitused on lubatud) -->
+    <section class="action-banner notif-theme show" id="notif-banner" aria-live="polite">
+      <div class="banner-title">🔔 Luba telefoni teavitused</div>
+      <div class="banner-desc" id="notif-banner-desc">
+        Saa tavaline telefoni teavitus kohe, kui teine pereliige lisab poenimekirja uue toote.
+      </div>
+      <div class="banner-diag" id="notif-banner-diag"></div>
+      <div class="banner-actions">
+        <button type="button" class="banner-primary-btn" id="banner-notif-allow-btn" onclick="requestPhoneNotifications()">🔔 Luba teavitused</button>
+        <button type="button" class="banner-close-btn" onclick="sendTestNotification()">Saada testteavitus</button>
+      </div>
+    </section>
+
+    <!-- Libiseva liuguriga kategooriafilter -->
+    <nav class="cat-filter-scroll" id="cat-filter-bar" aria-label="Kategooriate filter">
+      <div id="cat-filter-glider"></div>
+      <button type="button" class="cat-filter-btn active" data-cat="all" onclick="setCategoryFilter('all', this)">Kõik</button>
+      <button type="button" class="cat-filter-btn" data-cat="Pagaritooted" onclick="setCategoryFilter('Pagaritooted', this)">🍰 Pagaritooted</button>
+      <button type="button" class="cat-filter-btn" data-cat="Piimatooted" onclick="setCategoryFilter('Piimatooted', this)">🥛 Piimatooted</button>
+      <button type="button" class="cat-filter-btn" data-cat="Puu- ja köögiviljad" onclick="setCategoryFilter('Puu- ja köögiviljad', this)">🥦 Puu- ja köögivili</button>
+      <button type="button" class="cat-filter-btn" data-cat="Kuivained" onclick="setCategoryFilter('Kuivained', this)">🍝 Kuivained</button>
+      <button type="button" class="cat-filter-btn" data-cat="Magus & snäkid" onclick="setCategoryFilter('Magus & snäkid', this)">🍫 Magus &amp; snäkid</button>
+      <button type="button" class="cat-filter-btn" data-cat="Liha ja kala" onclick="setCategoryFilter('Liha ja kala', this)">🥩 Liha ja kala</button>
+      <button type="button" class="cat-filter-btn" data-cat="Joogid" onclick="setCategoryFilter('Joogid', this)">🧃 Joogid</button>
+      <button type="button" class="cat-filter-btn" data-cat="Kodukaubad" onclick="setCategoryFilter('Kodukaubad', this)">🧼 Kodukaubad</button>
+      <button type="button" class="cat-filter-btn" data-cat="Muu" onclick="setCategoryFilter('Muu', this)">📦 Muu</button>
+    </nav>
+
+    <!-- Ostamata tooted (kokkuvolditavate kategooriagruppidena) -->
+    <div class="section-head">
+      <div class="section-title" id="active-count-label">Vaja osta (0)</div>
+      <button type="button" class="danger-btn" id="clear-all-btn" style="display:none;" onclick="handleClearAll()">Kustuta kõik</button>
+    </div>
+    <div class="category-groups-stack" id="active-items-list"></div>
+
+    <!-- Ostetud tooted -->
+    <div id="bought-section" style="display:none;">
+      <div class="section-head">
+        <div class="section-title" id="bought-count-label">Korvis / ostetud (0)</div>
+        <button type="button" class="danger-btn" id="clear-bought-btn" onclick="handleClearBought()">Tühjenda ostetud</button>
+      </div>
+      <div class="bought-item-list" id="bought-items-list"></div>
+    </div>
+
+  </main>
+
+  <!-- Hõljuv klaasjas alumine juhtpaneel + ühe puudutusega kiirvalikud -->
+  <div class="floating-composer">
+    <form id="add-item-form" class="composer-inner" onsubmit="handleAddItem(event)">
+      <div class="quick-pick-wrap" id="smart-suggestions" aria-label="Kiirvaliku tooted"></div>
+      <div class="composer-main-row">
+        <input
+          type="text"
+          id="item-name-input"
+          class="glass-input"
+          placeholder="Mida poest vaja on? (nt Lemmikkook, Piim...)"
+          autocomplete="off"
+          oninput="handleNameTyping()"
+          onkeydown="handleNameKeydown(event)"
+        />
+        <button type="submit" class="primary-submit-btn">+ Lisa</button>
+      </div>
+      <div class="composer-sub-row">
+        <input
+          type="text"
+          id="item-note-input"
+          class="glass-input"
+          placeholder="Märkus (nt 2,5%, 1 kg...)"
+          autocomplete="off"
+        />
+        <select id="item-cat-select" class="glass-select">
+          <option value="Pagaritooted">🍰 Pagaritooted</option>
+          <option value="Piimatooted">🥛 Piimatooted</option>
+          <option value="Puu- ja köögiviljad">🥦 Puu- ja köögiviljad</option>
+          <option value="Kuivained">🍝 Kuivained</option>
+          <option value="Magus & snäkid">🍫 Magus &amp; snäkid</option>
+          <option value="Liha ja kala">🥩 Liha ja kala</option>
+          <option value="Joogid">🧃 Joogid</option>
+          <option value="Kodukaubad">🧼 Kodukaubad</option>
+          <option value="Muu" selected>📦 Muu</option>
+        </select>
+      </div>
+    </form>
+  </div>
+
+  <!-- Klaasjas profiili ja pere ruumi modaal (mahub 100% ekraanile ilma kerimiseta) -->
+  <div class="modal-backdrop" id="profile-modal-backdrop" onclick="if(event.target===this) closeProfileModal()">
+    <div class="glass-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+      <div class="modal-head">
+        <div class="modal-title" id="profile-modal-title">Profiil ja pere</div>
+        <button type="button" class="glass-pill-btn" onclick="closeProfileModal()">✕</button>
+      </div>
+
+      <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:4px;">
+        1. Kirjuta oma nimi (nähtav teistele pereliikmetele)
+      </label>
+      <input type="text" id="modal-name-input" class="glass-input" placeholder="Nt Ema, Isa, Maria, Mart..." style="margin-bottom:12px;" />
+
+      <label style="font-size:12px;font-weight:700;color:var(--text-muted);display:block;margin-bottom:5px;">
+        2. Vali oma tunnusikoon (36)
+      </label>
+      <div class="avatar-filter-bar" id="avatar-filter-bar">
+        <div id="avatar-cat-glider"></div>
+        <button type="button" class="avatar-cat-btn active" data-acat="all" onclick="setAvatarCategory('all', this)">Kõik (36)</button>
+        <button type="button" class="avatar-cat-btn" data-acat="family" onclick="setAvatarCategory('family', this)">Pere</button>
+        <button type="button" class="avatar-cat-btn" data-acat="animals" onclick="setAvatarCategory('animals', this)">Loomad</button>
+        <button type="button" class="avatar-cat-btn" data-acat="fun" onclick="setAvatarCategory('fun', this)">Toit &amp; Lõbus</button>
+      </div>
+      <div class="avatar-grid" id="avatar-picker-grid"></div>
+
+      <button type="button" class="primary-submit-btn" style="width:100%;margin-bottom:14px;" onclick="saveProfileFromModal()">
+        Salvesta profiil ✓
+      </button>
+
+      <div style="border-top:1px solid var(--glass-border-subtle);padding-top:12px;">
+        <!-- Teavituste seadistamine, diagnostika ja testteavitus -->
+        <div class="notif-control-card">
+          <div class="notif-control-head">
+            <span style="font-size:12.5px;font-weight:800;">🔔 Telefoni teavitused</span>
+            <span id="modal-notif-status" style="font-size:11.5px;font-weight:700;color:var(--text-muted);">Ootel</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+            <button type="button" class="glass-pill-btn emerald" id="modal-notif-allow-btn" onclick="requestPhoneNotifications()">🔔 Luba</button>
+            <button type="button" class="glass-pill-btn" onclick="sendTestNotification()">Saada testteavitus</button>
+          </div>
+          <div class="notif-diag-note" id="modal-notif-diag"></div>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">
+          Pere nimekirjas:
+        </div>
+        <div class="modal-presence-list" id="presence-strip"></div>
+
+        <div style="margin-bottom:8px;">
+          <button type="button" class="glass-pill-btn emerald" id="modal-room-code-btn" style="width:100%;justify-content:center;" onclick="copyRoomCode()">🏠 KORI-0000 (kopeeri kood)</button>
+        </div>
+
+        <div class="modal-inline-row">
+          <input type="text" id="modal-title-input" class="glass-input" placeholder="Nimekirja pealkiri..." />
+          <button type="button" class="glass-pill-btn emerald" style="height:44px;" onclick="saveListTitleFromModal()">Nimi</button>
+        </div>
+
+        <div class="modal-inline-row" style="margin-bottom:0;">
+          <input type="text" id="join-room-input" class="glass-input" placeholder="Pere kood (nt KORI-4821)" style="text-transform:uppercase;" />
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="glass-pill-btn emerald" style="height:44px;" onclick="joinCustomRoom()">Liitu</button>
+            <button type="button" class="glass-pill-btn" style="height:44px;" onclick="createNewRoom()">Uus</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast-el" role="status" aria-live="polite"></div>
+
+  <script>
+    // =====================================================================
+    // 1. KONFIGURATSIOON, 13 PEAMIST KIIRVALIKUT JA TOIDUANDMEBAAS
+    // =====================================================================
+    var STORAGE_KEYS = {
+      room: "kori_v10_room_id",
+      name: "kori_v10_user_name",
+      avatar: "kori_v10_user_avatar",
+      uid: "kori_v10_user_uid",
+      theme: "kori_v10_theme",
+      onboarded: "kori_v10_onboarded",
+      collapsed: "kori_v10_collapsed_cats",
+      itemsPrefix: "kori_v10_items_",
+      metaPrefix: "kori_v10_meta_"
+    };
+
+    var CATEGORY_ORDER = [
+      "Pagaritooted",
+      "Piimatooted",
+      "Puu- ja köögiviljad",
+      "Kuivained",
+      "Magus & snäkid",
+      "Liha ja kala",
+      "Joogid",
+      "Kodukaubad",
+      "Muu"
+    ];
+
+    var CATEGORY_EMOJIS = {
+      "Pagaritooted": "🍰",
+      "Piimatooted": "🥛",
+      "Puu- ja köögiviljad": "🥦",
+      "Kuivained": "🍝",
+      "Magus & snäkid": "🍫",
+      "Liha ja kala": "🥩",
+      "Joogid": "🧃",
+      "Kodukaubad": "🧼",
+      "Muu": "📦"
+    };
+
+    var PROFILE_ICONS = [
+      { icon: "🛒", cat: "family" }, { icon: "👩", cat: "family" }, { icon: "👨", cat: "family" },
+      { icon: "👧", cat: "family" }, { icon: "👦", cat: "family" }, { icon: "🧑", cat: "family" },
+      { icon: "🧔", cat: "family" }, { icon: "👱‍♀️", cat: "family" }, { icon: "👵", cat: "family" },
+      { icon: "👴", cat: "family" }, { icon: "🧑‍🍳", cat: "family" }, { icon: "🦸", cat: "family" },
+      { icon: "🥷", cat: "family" }, { icon: "👶", cat: "family" },
+
+      { icon: "🐻", cat: "animals" }, { icon: "🦊", cat: "animals" }, { icon: "🐱", cat: "animals" },
+      { icon: "🐶", cat: "animals" }, { icon: "🐼", cat: "animals" }, { icon: "🦁", cat: "animals" },
+      { icon: "🐨", cat: "animals" }, { icon: "🐯", cat: "animals" }, { icon: "🐸", cat: "animals" },
+      { icon: "🦉", cat: "animals" }, { icon: "🐧", cat: "animals" }, { icon: "🦄", cat: "animals" },
+
+      { icon: "🥑", cat: "fun" }, { icon: "🍓", cat: "fun" }, { icon: "🥐", cat: "fun" },
+      { icon: "🍕", cat: "fun" }, { icon: "☕", cat: "fun" }, { icon: "🍩", cat: "fun" },
+      { icon: "🚀", cat: "fun" }, { icon: "🌟", cat: "fun" }, { icon: "⚡", cat: "fun" },
+      { icon: "🌈", cat: "fun" }
+    ];
+
+    var PRIMARY_QUICK_PICKS = [
+      { name: "Lemmikkook", emoji: "🍰", cat: "Pagaritooted" },
+      { name: "Piim", emoji: "🥛", cat: "Piimatooted" },
+      { name: "Keefir", emoji: "🥛", cat: "Piimatooted" },
+      { name: "Hapukoor", emoji: "🥣", cat: "Piimatooted" },
+      { name: "Kodujuust", emoji: "🧀", cat: "Piimatooted" },
+      { name: "Jogurt", emoji: "🥄", cat: "Piimatooted" },
+      { name: "Kurk", emoji: "🥒", cat: "Puu- ja köögiviljad" },
+      { name: "Tomat", emoji: "🍅", cat: "Puu- ja köögiviljad" },
+      { name: "Õun", emoji: "🍎", cat: "Puu- ja köögiviljad" },
+      { name: "Banaan", emoji: "🍌", cat: "Puu- ja köögiviljad" },
+      { name: "Kommijogurt", emoji: "🍨", cat: "Piimatooted" },
+      { name: "Tatar", emoji: "🌾", cat: "Kuivained" },
+      { name: "Riis", emoji: "🍚", cat: "Kuivained" }
+    ];
+
+    var EXTENDED_FOOD_DB = [
+      { name: "Lemmikkook", emoji: "🍰", cat: "Pagaritooted" },
+      { name: "Kommijogurt", emoji: "🍨", cat: "Piimatooted" },
+      { name: "Piim", emoji: "🥛", cat: "Piimatooted" },
+      { name: "Keefir", emoji: "🥛", cat: "Piimatooted" },
+      { name: "Hapukoor", emoji: "🥣", cat: "Piimatooted" },
+      { name: "Kodujuust", emoji: "🧀", cat: "Piimatooted" },
+      { name: "Jogurt", emoji: "🥄", cat: "Piimatooted" },
+      { name: "Kurk", emoji: "🥒", cat: "Puu- ja köögiviljad" },
+      { name: "Tomat", emoji: "🍅", cat: "Puu- ja köögiviljad" },
+      { name: "Õun", emoji: "🍎", cat: "Puu- ja köögiviljad" },
+      { name: "Banaan", emoji: "🍌", cat: "Puu- ja köögiviljad" },
+      { name: "Tatar", emoji: "🌾", cat: "Kuivained" },
+      { name: "Riis", emoji: "🍚", cat: "Kuivained" },
+      { name: "Leib", emoji: "🍞", cat: "Pagaritooted" },
+      { name: "Sai", emoji: "🥖", cat: "Pagaritooted" },
+      { name: "Sepik", emoji: "🍞", cat: "Pagaritooted" },
+      { name: "Kook", emoji: "🍰", cat: "Pagaritooted" },
+      { name: "Kringel", emoji: "🥨", cat: "Pagaritooted" },
+      { name: "Saiake", emoji: "🥐", cat: "Pagaritooted" },
+      { name: "Või", emoji: "🧈", cat: "Piimatooted" },
+      { name: "Juust", emoji: "🧀", cat: "Piimatooted" },
+      { name: "Kohupiim", emoji: "🥣", cat: "Piimatooted" },
+      { name: "Kohuke", emoji: "🍫", cat: "Piimatooted" },
+      { name: "Munad", emoji: "🥚", cat: "Piimatooted" },
+      { name: "Vahukoor", emoji: "🥛", cat: "Piimatooted" },
+      { name: "Toorjuust", emoji: "🧀", cat: "Piimatooted" },
+      { name: "Kanafilee", emoji: "🍗", cat: "Liha ja kala" },
+      { name: "Hakkliha", emoji: "🥩", cat: "Liha ja kala" },
+      { name: "Sink", emoji: "🥓", cat: "Liha ja kala" },
+      { name: "Lõhe", emoji: "🐟", cat: "Liha ja kala" },
+      { name: "Viinerid", emoji: "🌭", cat: "Liha ja kala" },
+      { name: "Kartul", emoji: "🥔", cat: "Puu- ja köögiviljad" },
+      { name: "Porgand", emoji: "🥕", cat: "Puu- ja köögiviljad" },
+      { name: "Sibul", emoji: "🧅", cat: "Puu- ja köögiviljad" },
+      { name: "Küüslauk", emoji: "🧄", cat: "Puu- ja köögiviljad" },
+      { name: "Paprika", emoji: "🫑", cat: "Puu- ja köögiviljad" },
+      { name: "Avokaado", emoji: "🥑", cat: "Puu- ja köögiviljad" },
+      { name: "Mandariin", emoji: "🍊", cat: "Puu- ja köögiviljad" },
+      { name: "Apelsin", emoji: "🍊", cat: "Puu- ja köögiviljad" },
+      { name: "Viinamarjad", emoji: "🍇", cat: "Puu- ja köögiviljad" },
+      { name: "Maasikad", emoji: "🍓", cat: "Puu- ja köögiviljad" },
+      { name: "Mustikad", emoji: "🫐", cat: "Puu- ja köögiviljad" },
+      { name: "Kaerahelbed", emoji: "🥣", cat: "Kuivained" },
+      { name: "Makaronid", emoji: "🍝", cat: "Kuivained" },
+      { name: "Oliiviõli", emoji: "🫒", cat: "Kuivained" },
+      { name: "Kohv", emoji: "☕", cat: "Kuivained" },
+      { name: "Tee", emoji: "🍵", cat: "Kuivained" },
+      { name: "Mesi", emoji: "🍯", cat: "Kuivained" },
+      { name: "Jahu", emoji: "🌾", cat: "Kuivained" },
+      { name: "Suhkur", emoji: "🧂", cat: "Kuivained" },
+      { name: "Šokolaad", emoji: "🍫", cat: "Magus & snäkid" },
+      { name: "Jäätis", emoji: "🍨", cat: "Magus & snäkid" },
+      { name: "Pähklid", emoji: "🥜", cat: "Magus & snäkid" },
+      { name: "Küpsised", emoji: "🍪", cat: "Magus & snäkid" },
+      { name: "Krõpsud", emoji: "🥨", cat: "Magus & snäkid" },
+      { name: "Vesi", emoji: "💧", cat: "Joogid" },
+      { name: "Mahl", emoji: "🧃", cat: "Joogid" },
+      { name: "Smuuti", emoji: "🥤", cat: "Joogid" },
+      { name: "WC-paber", emoji: "🧻", cat: "Kodukaubad" },
+      { name: "Tualettpaber", emoji: "🧻", cat: "Kodukaubad" },
+      { name: "Majapidamispaber", emoji: "🧻", cat: "Kodukaubad" },
+      { name: "Hambapasta", emoji: "🪥", cat: "Kodukaubad" }
+    ];
+
+    var CATEGORY_KEYWORDS = [
+      { cat: "Pagaritooted", words: ["lemmikkook", "kook", "tort", "leib", "sai", "sepik", "kukkel", "pirukas", "lavaš", "tortilla", "sarvesai", "kringel", "saiake"] },
+      { cat: "Piimatooted", words: ["kommijogurt", "piim", "keefir", "juust", "kohupiim", "jogurt", "või", "hapukoor", "vahukoor", "kodujuust", "muna", "munad", "pett", "toorjuust", "kohuke"] },
+      { cat: "Puu- ja köögiviljad", words: ["banaan", "õun", "tomat", "kurk", "kartul", "porgand", "sibul", "küüslauk", "paprika", "mandariin", "apelsin", "viinamari", "salat", "avokaado", "sidrun", "marjad", "maasik", "mustik", "pirn", "kapsas", "suvikõrvits"] },
+      { cat: "Kuivained", words: ["tatar", "riis", "makaron", "pasta", "kaerahelbed", "jahu", "suhkur", "sool", "õli", "oliiviõli", "kohv", "tee", "müsli", "kinoa", "oad", "läätsed", "mesi"] },
+      { cat: "Magus & snäkid", words: ["komm", "šokolaad", "sokolaad", "jäätis", "küpsis", "krõps", "marmelaad", "vahvel", "kommid", "pähklid"] },
+      { cat: "Liha ja kala", words: ["kana", "hakkliha", "sealiha", "veiseliha", "lõhe", "forell", "kala", "sink", "vorst", "viiner", "peekon", "filee", "krevetid", "heeringas"] },
+      { cat: "Joogid", words: ["vesi", "mahl", "limonaad", "karastusjook", "kali", "smuuti", "siirup", "mineraalvesi", "kakao"] },
+      { cat: "Kodukaubad", words: ["paber", "wc-paber", "tualettpaber", "majapidamispaber", "seep", "šampoon", "hambapasta", "nõudepesuvahend", "pesupulber", "prügikotid", "svamm", "küünlad", "patareid"] }
+    ];
+
+    var REACTION_EMOJIS = ["👍", "❤️", "🔥", "😋", "👀"];
+
+    var state = {
+      roomId: "",
+      userId: "",
+      userName: "",
+      userAvatar: "🛒",
+      selectedModalAvatar: "🛒",
+      avatarFilter: "all",
+      activeCategoryFilter: "all",
+      collapsedCategories: {},
+      listTitle: "Kori",
+      listTitleUpdatedAt: 0,
+      items: {},
+      members: {},
+      categoryManuallyPicked: false,
+      mqttBridge: null,
+      brokerIdx: 0,
+      clearBoughtArmed: false,
+      clearAllArmed: false,
+      deferredPrompt: null,
+      localEchoLedger: {},
+      notifiedIds: {},
+      initialHistorySynced: false
+    };
+
+    var BROKERS = [
+      "wss://broker.emqx.io:8084/mqtt",
+      "wss://broker.hivemq.com:8884/mqtt"
+    ];
+
+    function generateRoomCode() {
+      return "KORI-" + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    function generateUid() {
+      return "u_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    }
+
+    function showToast(msg) {
+      var el = document.getElementById("toast-el");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(function () {
+        el.classList.remove("show");
+      }, 2600);
+    }
+
+    function copyTextToClipboard(text) {
+      var temp = document.createElement("textarea");
+      temp.value = text;
+      temp.style.position = "fixed";
+      temp.style.opacity = "0";
+      document.body.appendChild(temp);
+      temp.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(temp);
+      return ok;
+    }
+
+    // =====================================================================
+    // 2. ISESEISEV BINAARNE MQTT 3.1.1 KLIENT ÜLE WEBSOCKETSI
+    // =====================================================================
+    function utf8Encode(str) {
+      if (typeof TextEncoder !== "undefined") {
+        return new TextEncoder().encode(str);
+      }
+      var enc = unescape(encodeURIComponent(str));
+      var out = new Uint8Array(enc.length);
+      for (var i = 0; i < enc.length; i++) out[i] = enc.charCodeAt(i);
+      return out;
+    }
+
+    function utf8Decode(bytes) {
+      if (typeof TextDecoder !== "undefined") {
+        return new TextDecoder("utf-8").decode(bytes);
+      }
+      var str = "";
+      for (var i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+      return decodeURIComponent(escape(str));
+    }
+
+    function encodeRemainingLength(len) {
+      var bytes = [];
+      do {
+        var digit = len % 128;
+        len = Math.floor(len / 128);
+        if (len > 0) digit = digit | 0x80;
+        bytes.push(digit);
+      } while (len > 0);
+      return new Uint8Array(bytes);
+    }
+
+    function encodeMqttString(str) {
+      var payload = utf8Encode(str);
+      var out = new Uint8Array(2 + payload.length);
+      out[0] = (payload.length >> 8) & 0xff;
+      out[1] = payload.length & 0xff;
+      out.set(payload, 2);
+      return out;
+    }
+
+    function concatBytes(arrays) {
+      var total = 0;
+      for (var i = 0; i < arrays.length; i++) total += arrays[i].length;
+      var res = new Uint8Array(total);
+      var offset = 0;
+      for (var j = 0; j < arrays.length; j++) {
+        res.set(arrays[j], offset);
+        offset += arrays[j].length;
+      }
+      return res;
+    }
+
+    function createBinaryMqttClient(url, clientId, handlers) {
+      var ws = null;
+      var connected = false;
+      var closedByUser = false;
+      var packetId = 1;
+      var rxBuf = new Uint8Array(0);
+      var pingTimer = null;
+      var reconnectTimer = null;
+
+      function nextPacketId() {
+        packetId = (packetId % 65530) + 1;
+        return packetId;
+      }
+
+      function sendRaw(bytes) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(bytes);
+        }
+      }
+
+      function buildConnectPacket(cid) {
+        var proto = encodeMqttString("MQTT");
+        var level = new Uint8Array([0x04]);
+        var flags = new Uint8Array([0x02]);
+        var keepAlive = new Uint8Array([0x00, 0x28]);
+        var cidBytes = encodeMqttString(cid);
+        var body = concatBytes([proto, level, flags, keepAlive, cidBytes]);
+        var header = new Uint8Array([0x10]);
+        return concatBytes([header, encodeRemainingLength(body.length), body]);
+      }
+
+      function buildSubscribePacket(topic) {
+        var pid = nextPacketId();
+        var pidBytes = new Uint8Array([(pid >> 8) & 0xff, pid & 0xff]);
+        var tBytes = encodeMqttString(topic);
+        var qosByte = new Uint8Array([0x01]);
+        var body = concatBytes([pidBytes, tBytes, qosByte]);
+        var header = new Uint8Array([0x82]);
+        return concatBytes([header, encodeRemainingLength(body.length), body]);
+      }
+
+      function buildPublishPacket(topic, message, retain) {
+        var tBytes = encodeMqttString(topic);
+        var mBytes = utf8Encode(message);
+        var body = concatBytes([tBytes, mBytes]);
+        var flags = retain ? 0x31 : 0x30;
+        var header = new Uint8Array([flags]);
+        return concatBytes([header, encodeRemainingLength(body.length), body]);
+      }
+
+      function parseIncomingPackets() {
+        while (rxBuf.length >= 2) {
+          var firstByte = rxBuf[0];
+          var packetType = firstByte >> 4;
+          var multiplier = 1;
+          var remLen = 0;
+          var idx = 1;
+          var encodedByte = 0;
+
+          do {
+            if (idx >= rxBuf.length) return;
+            encodedByte = rxBuf[idx++];
+            remLen += (encodedByte & 127) * multiplier;
+            multiplier *= 128;
+          } while ((encodedByte & 128) !== 0);
+
+          var totalLen = idx + remLen;
+          if (rxBuf.length < totalLen) return;
+
+          var packetBody = rxBuf.subarray(idx, totalLen);
+          rxBuf = rxBuf.subarray(totalLen);
+
+          if (packetType === 2) {
+            if (packetBody.length >= 2 && packetBody[1] === 0) {
+              connected = true;
+              if (handlers.onConnect) handlers.onConnect();
+            }
+          } else if (packetType === 3) {
+            var qos = (firstByte & 0x06) >> 1;
+            if (packetBody.length >= 2) {
+              var tLen = (packetBody[0] << 8) | packetBody[1];
+              var pos = 2 + tLen;
+              if (packetBody.length >= pos) {
+                var topicStr = utf8Decode(packetBody.subarray(2, pos));
+                if (qos > 0) {
+                  if (packetBody.length >= pos + 2) {
+                    var pubPid = (packetBody[pos] << 8) | packetBody[pos + 1];
+                    pos += 2;
+                    if (qos === 1) {
+                      sendRaw(new Uint8Array([0x40, 0x02, (pubPid >> 8) & 0xff, pubPid & 0xff]));
+                    }
+                  }
+                }
+                var msgStr = utf8Decode(packetBody.subarray(pos));
+                if (handlers.onMessage) handlers.onMessage(topicStr, msgStr);
+              }
+            }
+          }
+        }
+      }
+
+      function startSocket() {
+        if (closedByUser) return;
+        try {
+          ws = new WebSocket(url, ["mqtt"]);
+          ws.binaryType = "arraybuffer";
+        } catch (err) {
+          if (handlers.onError) handlers.onError(err);
+          scheduleReconnect();
+          return;
+        }
+
+        ws.onopen = function () {
+          rxBuf = new Uint8Array(0);
+          sendRaw(buildConnectPacket(clientId));
+          clearInterval(pingTimer);
+          pingTimer = setInterval(function () {
+            if (connected) sendRaw(new Uint8Array([0xc0, 0x00]));
+          }, 25000);
+        };
+
+        ws.onmessage = function (ev) {
+          if (!(ev.data instanceof ArrayBuffer)) return;
+          var chunk = new Uint8Array(ev.data);
+          rxBuf = concatBytes([rxBuf, chunk]);
+          parseIncomingPackets();
+        };
+
+        ws.onerror = function (err) {
+          if (handlers.onError) handlers.onError(err);
+        };
+
+        ws.onclose = function () {
+          var wasConnected = connected;
+          connected = false;
+          clearInterval(pingTimer);
+          if (wasConnected && handlers.onOffline) handlers.onOffline();
+          scheduleReconnect();
+        };
+      }
+
+      function scheduleReconnect() {
+        if (closedByUser) return;
+        clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(startSocket, 2600);
+      }
+
+      startSocket();
+
+      return {
+        isConnected: function () {
+          return connected;
+        },
+        subscribe: function (topic) {
+          if (connected) sendRaw(buildSubscribePacket(topic));
+        },
+        publish: function (topic, message, retain) {
+          if (connected) sendRaw(buildPublishPacket(topic, message, retain));
+        },
+        close: function () {
+          closedByUser = true;
+          clearInterval(pingTimer);
+          clearTimeout(reconnectTimer);
+          if (ws) {
+            try { ws.close(); } catch (e) {}
+          }
+        }
+      };
+    }
+
+    // =====================================================================
+    // 3. MOBIILSETE TEAVITUSTE HÜBRIIDMOOTOR, HELI/VIBRATSIOON JA DIAGNOSTIKA
+    // =====================================================================
+    function isMobileBrowser() {
+      var ua = navigator.userAgent || "";
+      return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+    }
+
+    function getNotificationDiagnostics() {
+      var ua = navigator.userAgent || "";
+      var isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      var isMobile = isMobileBrowser();
+      var inIframe = false;
+      try {
+        inIframe = window.self !== window.top;
+      } catch (e) {
+        inIframe = true;
+      }
+      var proto = window.location ? window.location.protocol : "";
+      var host = window.location ? window.location.hostname : "";
+      var isSecureOrigin =
+        proto === "https:" ||
+        host === "localhost" ||
+        host === "127.0.0.1";
+      var hasApi = ("Notification" in window);
+      var perm = hasApi ? Notification.permission : "unsupported";
+      var standalone = isStandaloneMode();
+
+      var blockerReason = "";
+      if (inIframe) {
+        blockerReason = "Süsteemi push-teavitused töötavad pärast lehe avamist päris HTTPS-lingil või avaekraanilt (eelvaate raamis töötab kohe ülemine Liquid Glass teavitusbänner koos heli ja vibratsiooniga).";
+      } else if (!isSecureOrigin) {
+        blockerReason = "Süsteemi push-teavitused töötavad pärast lehe avamist päris HTTPS-lingil või avaekraanilt (praegu: " + (proto || "lokaalne fail") + ").";
+      } else if (!hasApi) {
+        if (isIos && !standalone) {
+          blockerReason = "iPhone’is lubab Safari teavitusi alles pärast avaekraanile lisamist (vajuta all Jaga □↑ → „Lisa avakuvale” ja ava äpp avaekraanilt).";
+        } else {
+          blockerReason = "Sinu brauser ei toeta praegu süsteemiteavitusi.";
+        }
+      } else if (perm === "denied") {
+        blockerReason = "Teavitused on brauseris keelatud. Puuduta aadressiriba lukuikooni → Load → Teavitused → Luba.";
+      } else if (perm === "default") {
+        blockerReason = "Teavituste luba pole veel kinnitatud — vajuta esmalt nuppu „🔔 Luba teavitused”.";
+      }
+
+      return {
+        isIos: isIos,
+        isMobile: isMobile,
+        inIframe: inIframe,
+        isSecureOrigin: isSecureOrigin,
+        hasApi: hasApi,
+        perm: perm,
+        standalone: standalone,
+        blockerReason: blockerReason
+      };
+    }
+
+    function playChimeAndVibrate() {
+      try {
+        if (navigator.vibrate) {
+          navigator.vibrate([45, 55, 90]);
+        }
+      } catch (e) {}
+
+      try {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        var ctx = new AudioCtx();
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(function () {});
+        }
+        var now = ctx.currentTime;
+
+        var osc1 = ctx.createOscillator();
+        var gain1 = ctx.createGain();
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(659.25, now);
+        osc1.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+        gain1.gain.setValueAtTime(0.001, now);
+        gain1.gain.exponentialRampToValueAtTime(0.11, now + 0.02);
+        gain1.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
+
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.36);
+      } catch (e) {}
+    }
+
+    function showInAppPushBanner(title, bodyText) {
+      var banner = document.getElementById("inapp-push-banner");
+      var titleEl = document.getElementById("push-banner-title");
+      var bodyEl = document.getElementById("push-banner-body");
+      if (!banner || !titleEl || !bodyEl) return;
+
+      titleEl.textContent = title;
+      bodyEl.textContent = bodyText;
+      banner.classList.add("show");
+      playChimeAndVibrate();
+
+      clearTimeout(banner._hideTimer);
+      banner._hideTimer = setTimeout(function () {
+        banner.classList.remove("show");
+      }, 4600);
+    }
+
+    function hideInAppPushBanner() {
+      var banner = document.getElementById("inapp-push-banner");
+      if (banner) banner.classList.remove("show");
+    }
+
+    function showBannerDiagnostics(text) {
+      var bannerDiag = document.getElementById("notif-banner-diag");
+      var modalDiag = document.getElementById("modal-notif-diag");
+      if (bannerDiag) {
+        if (text) {
+          bannerDiag.textContent = text;
+          bannerDiag.classList.add("show");
+        } else {
+          bannerDiag.classList.remove("show");
+        }
+      }
+      if (modalDiag) {
+        modalDiag.textContent = text || "";
+      }
+    }
+
+    function updateNotificationUiState() {
+      var banner = document.getElementById("notif-banner");
+      var bannerDesc = document.getElementById("notif-banner-desc");
+      var bannerAllowBtn = document.getElementById("banner-notif-allow-btn");
+      var modalStatus = document.getElementById("modal-notif-status");
+      var modalAllowBtn = document.getElementById("modal-notif-allow-btn");
+
+      var diag = getNotificationDiagnostics();
+
+      if (!diag.hasApi) {
+        if (banner) banner.classList.add("show");
+        if (bannerDesc) {
+          bannerDesc.innerHTML = diag.isIos
+            ? 'iPhone’is töötavad teavitused pärast seda, kui vajutad all <strong>Jaga (□↑)</strong> ja valid <strong>„Lisa avakuvale”</strong>.'
+            : 'Sinu brauser ei toeta praegu süsteemiteavitusi. Ava äpp Chrome’is või avaekraanilt.';
+        }
+        if (bannerAllowBtn) bannerAllowBtn.style.display = "none";
+        if (modalStatus) {
+          modalStatus.textContent = diag.isIos ? "Lisa esmalt avaekraanile" : "Pole toetatud";
+          modalStatus.style.color = "var(--text-muted)";
+        }
+        if (modalAllowBtn) modalAllowBtn.textContent = "ℹ️ Juhend";
+        return;
+      }
+
+      if (diag.perm === "granted") {
+        if (banner) banner.classList.remove("show");
+        if (modalStatus) {
+          modalStatus.textContent = diag.inIframe ? "Lubatud (eelvaate raam)" : "Aktiivne ✓";
+          modalStatus.style.color = "var(--primary-dark)";
+        }
+        if (modalAllowBtn) modalAllowBtn.textContent = "🔔 Lubatud";
+        if (diag.inIframe) {
+          showBannerDiagnostics(diag.blockerReason);
+        }
+      } else if (diag.perm === "denied") {
+        if (banner) banner.classList.add("show");
+        if (bannerDesc) {
+          bannerDesc.innerHTML = 'Teavitused on brauseris blokeeritud. Ava aadressiriba <strong>lukuikoon → Load → Teavitused</strong> ja vali <strong>Luba</strong>.';
+        }
+        if (bannerAllowBtn) bannerAllowBtn.style.display = "inline-block";
+        if (modalStatus) {
+          modalStatus.textContent = "Blokeeritud";
+          modalStatus.style.color = "var(--danger)";
+        }
+        if (modalAllowBtn) modalAllowBtn.textContent = "🔔 Luba";
+      } else {
+        if (banner) banner.classList.add("show");
+        if (bannerAllowBtn) bannerAllowBtn.style.display = "inline-block";
+        if (modalStatus) {
+          modalStatus.textContent = "Pole lubatud";
+          modalStatus.style.color = "var(--text-muted)";
+        }
+        if (modalAllowBtn) modalAllowBtn.textContent = "🔔 Luba";
+      }
+    }
+
+    function getReadyServiceWorkerWithTimeout(timeoutMs) {
+      if (!("serviceWorker" in navigator)) {
+        return Promise.resolve(null);
+      }
+
+      if (window.__KORI_SW_REG__ && window.__KORI_SW_REG__.showNotification) {
+        return Promise.resolve(window.__KORI_SW_REG__);
+      }
+
+      var readyPromise = navigator.serviceWorker.ready
+        .then(function (reg) {
+          if (reg) window.__KORI_SW_REG__ = reg;
+          return reg || null;
+        })
+        .catch(function () {
+          return null;
+        });
+
+      var regLookupPromise = navigator.serviceWorker.getRegistration
+        ? navigator.serviceWorker.getRegistration("./")
+            .then(function (reg) {
+              if (reg) window.__KORI_SW_REG__ = reg;
+              return reg || null;
+            })
+            .catch(function () {
+              return null;
+            })
+        : Promise.resolve(null);
+
+      var timeoutPromise = new Promise(function (resolve) {
+        setTimeout(function () {
+          resolve(window.__KORI_SW_REG__ || null);
+        }, timeoutMs || 1500);
+      });
+
+      return Promise.race([
+        Promise.all([readyPromise, regLookupPromise]).then(function (res) {
+          return res[0] || res[1] || window.__KORI_SW_REG__ || null;
+        }),
+        timeoutPromise
+      ]);
+    }
+
+    function dispatchSystemOsNotification(title, bodyText, onDone) {
+      var diag = getNotificationDiagnostics();
+      if (!diag.hasApi || diag.perm !== "granted") {
+        if (onDone) onDone(false, diag.blockerReason || "Teavituste luba puudub.");
+        return;
+      }
+
+      var iconUrl = window.__KORI_ICON_URL__ || undefined;
+      var opts = {
+        body: bodyText,
+        icon: iconUrl,
+        badge: iconUrl,
+        tag: "kori-item-" + Date.now(),
+        renotify: true,
+        vibrate: [120, 60, 120]
+      };
+
+      getReadyServiceWorkerWithTimeout(1500).then(function (reg) {
+        // 1. Eelistame alati ServiceWorkerRegistration.showNotification() (kohustuslik Android Chrome'is)
+        if (reg && typeof reg.showNotification === "function") {
+          reg.showNotification(title, opts)
+            .then(function () {
+              if (onDone) onDone(true, "");
+            })
+            .catch(function () {
+              var msg = diag.blockerReason || "Süsteemi push-teavitused töötavad pärast lehe avamist päris HTTPS-lingil või avaekraanilt.";
+              if (onDone) onDone(false, msg);
+            });
+          return;
+        }
+
+        // 2. Mobiilis või eelvaate raamis (iframe) EI KUTSU kunagi new Notification(), sest see viskab Androidis Illegal constructor vea
+        if (diag.isMobile || diag.inIframe || !diag.isSecureOrigin) {
+          var mobileMsg = diag.blockerReason || "Süsteemi push-teavitused töötavad pärast lehe avamist päris HTTPS-lingil või avaekraanilt (rakendusesisene teavitus töötab kohe).";
+          if (onDone) onDone(false, mobileMsg);
+          return;
+        }
+
+        // 3. Ainult töölaua brauseris (desktop), kus SW puudub, kasutame tagavarana new Notification()
+        try {
+          var n = new Notification(title, opts);
+          n.onclick = function () {
+            try { window.focus(); } catch (e) {}
+            n.close();
+          };
+          if (onDone) onDone(true, "");
+        } catch (err) {
+          if (onDone) onDone(false, "Süsteemi push-teavitused töötavad pärast lehe avamist päris HTTPS-lingil või avaekraanilt.");
+        }
+      });
+    }
+
+    function sendPhoneNotification(title, bodyText, onResult) {
+      showInAppPushBanner(title, bodyText);
+      dispatchSystemOsNotification(title, bodyText, onResult);
+    }
+
+    function requestPhoneNotifications() {
+      var diag = getNotificationDiagnostics();
+
+      if (!diag.hasApi) {
+        showBannerDiagnostics(diag.blockerReason);
+        if (diag.isIos && !diag.standalone) {
+          showInstallHelp(true);
+          showToast("Lisa Kori esmalt avakuvale (Jaga → Lisa avakuvale)");
+        } else {
+          showToast("Sinu brauser ei toeta süsteemiteavitusi");
+        }
+        return;
+      }
+
+      Notification.requestPermission().then(function (perm) {
+        updateNotificationUiState();
+        if (perm === "granted") {
+          var postDiag = getNotificationDiagnostics();
+          if (postDiag.blockerReason) {
+            showBannerDiagnostics(postDiag.blockerReason);
+          } else {
+            showBannerDiagnostics("");
+          }
+          sendPhoneNotification(
+            "Kori teavitused on aktiivsed! 🔔",
+            "Saad nüüd teate, kui teine pereliige lisab poenimekirja uue toote.",
+            function (osSent, errReason) {
+              if (osSent) {
+                showToast("Telefoni teavitused on lubatud! 🔔");
+              } else {
+                showBannerDiagnostics(errReason);
+                showToast("Teavitus kuvati üleval · vaata selgitust");
+              }
+            }
+          );
+        } else {
+          var afterDiag = getNotificationDiagnostics();
+          showBannerDiagnostics(afterDiag.blockerReason);
+          showToast("Teavitused pole brauseris lubatud");
+        }
+      }).catch(function () {
+        var catchDiag = getNotificationDiagnostics();
+        showBannerDiagnostics(catchDiag.blockerReason || "Teavituse loa küsimine ebaõnnestus.");
+      });
+    }
+
+    function sendTestNotification() {
+      var diag = getNotificationDiagnostics();
+
+      if (diag.hasApi && diag.perm === "default") {
+        requestPhoneNotifications();
+        return;
+      }
+
+      sendPhoneNotification(
+        "Kori · Testteavitus 🛒",
+        "Just nii tuleb teavitus sinu telefoni, kui pereliige lisab uue toote!",
+        function (osSent, errReason) {
+          if (osSent && !diag.inIframe) {
+            showBannerDiagnostics("✓ Süsteemi push-teavitus saadeti teele! (Kui ekraanile riba ei ilmunud, kontrolli telefoni „Ära sega” režiimi.)");
+            showToast("Testteavitus saadetud! 🔔");
+          } else {
+            var msg = errReason || diag.blockerReason || "Süsteemi push-teavitused töötavad pärast lehe avamist päris HTTPS-lingil või avaekraanilt.";
+            showBannerDiagnostics("ℹ️ " + msg);
+            showToast("Rakendusesisene teavitus kuvati üleval!");
+          }
+        }
+      );
+    }
+
+    function isStandaloneMode() {
+      return (
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function initInstallBanner() {
+      if (isStandaloneMode()) {
+        document.getElementById("install-banner").classList.remove("show");
+        document.getElementById("open-install-btn").style.display = "none";
+        return;
+      }
+
+      document.getElementById("open-install-btn").style.display = "inline-flex";
+
+      var ua = navigator.userAgent || "";
+      var isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      var descEl = document.getElementById("install-instructions");
+      if (isIos && descEl) {
+        descEl.innerHTML =
+          'Vajuta all keskel nuppu <strong>Jaga (□↑)</strong> ja vali <strong>„Lisa avakuvale”</strong> — nii avaneb Kori ilma aadressiribata ja uue ikooniga.';
+      }
+
+      if (!localStorage.getItem("kori_v10_install_dismissed")) {
+        document.getElementById("install-banner").classList.add("show");
+      }
+    }
+
+    function showInstallHelp(force) {
+      if (isStandaloneMode()) return;
+      if (force) localStorage.removeItem("kori_v10_install_dismissed");
+      document.getElementById("install-banner").classList.add("show");
+    }
+
+    function dismissInstallHelp() {
+      localStorage.setItem("kori_v10_install_dismissed", "1");
+      document.getElementById("install-banner").classList.remove("show");
+    }
+
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      state.deferredPrompt = e;
+      var nativeBtn = document.getElementById("native-install-btn");
+      if (nativeBtn && !isStandaloneMode()) {
+        nativeBtn.style.display = "inline-block";
+        document.getElementById("install-banner").classList.add("show");
+      }
+    });
+
+    function triggerNativeInstall() {
+      if (!state.deferredPrompt) {
+        showInstallHelp(true);
+        return;
+      }
+      state.deferredPrompt.prompt();
+      state.deferredPrompt.userChoice.then(function (choiceResult) {
+        if (choiceResult && choiceResult.outcome === "accepted") {
+          dismissInstallHelp();
+          showToast("Kori lisatakse avaekraanile!");
+        }
+        state.deferredPrompt = null;
+      });
+    }
+
+    // =====================================================================
+    // 4. KEVAD-FÜÜSIKA LIUGURID JA KAHEKORDSE HÜPPETA FLIP-MOOTOR
+    // =====================================================================
+    function updateGlider(gliderId, activeBtn) {
+      var glider = document.getElementById(gliderId);
+      if (!glider || !activeBtn) return;
+      glider.style.width = activeBtn.offsetWidth + "px";
+      glider.style.transform = "translate3d(" + activeBtn.offsetLeft + "px, 0, 0)";
+    }
+
+    function setCategoryFilter(cat, btnEl) {
+      state.activeCategoryFilter = cat;
+      var btns = document.querySelectorAll("#cat-filter-bar .cat-filter-btn");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle("active", btns[i] === btnEl);
+      }
+      updateGlider("cat-filter-glider", btnEl);
+      renderLists(true);
+    }
+
+    function toggleCategoryCollapse(catName) {
+      state.collapsedCategories[catName] = !state.collapsedCategories[catName];
+      try {
+        localStorage.setItem(STORAGE_KEYS.collapsed, JSON.stringify(state.collapsedCategories));
+      } catch (e) {}
+      var box = document.querySelector('.cat-group-box[data-cat-box="' + CSS.escape(catName) + '"]');
+      if (box) {
+        box.classList.toggle("collapsed", !!state.collapsedCategories[catName]);
+      }
+    }
+
+    function captureCardRects() {
+      var rects = {};
+      var cards = document.querySelectorAll(".item-card[data-item-id]");
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var id = card.getAttribute("data-item-id");
+        if (!id) continue;
+
+        if (card.getAnimations) {
+          var anims = card.getAnimations();
+          for (var a = 0; a < anims.length; a++) {
+            try {
+              if (anims[a].commitStyles) anims[a].commitStyles();
+            } catch (e) {}
+            anims[a].cancel();
+          }
+        }
+        card.style.transition = "";
+        rects[id] = card.getBoundingClientRect();
+        card.style.transform = "";
+        card.style.opacity = "";
+      }
+      return rects;
+    }
+
+    function playFlipAnimation(prevRects, newIdsSet) {
+      if (!prevRects) return;
+      var cards = document.querySelectorAll(".item-card[data-item-id]");
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var id = card.getAttribute("data-item-id");
+        if (!id || (newIdsSet && newIdsSet[id])) continue;
+
+        var first = prevRects[id];
+        if (!first) continue;
+
+        var last = card.getBoundingClientRect();
+        var dx = first.left - last.left;
+        var dy = first.top - last.top;
+
+        if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+          if (card.animate) {
+            card.animate(
+              [
+                { transform: "translate3d(" + dx + "px, " + dy + "px, 0)" },
+                { transform: "translate3d(0, 0, 0)" }
+              ],
+              {
+                duration: 420,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                fill: "none"
+              }
+            );
+          } else {
+            card.style.transition = "none";
+            card.style.transform = "translate3d(" + dx + "px, " + dy + "px, 0)";
+            void card.offsetWidth;
+            card.style.transition = "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)";
+            card.style.transform = "translate3d(0, 0, 0)";
+          }
+        }
+      }
+    }
+
+    function animateCardMount(card) {
+      if (!card) return;
+      if (card.animate) {
+        card.animate(
+          [
+            { opacity: 0, transform: "translate3d(0, 14px, 0) scale(0.96)" },
+            { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" }
+          ],
+          {
+            duration: 380,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            fill: "none"
+          }
+        );
+      }
+    }
+
+    // =====================================================================
+    // 5. PÄIS, TEEMA JA KOMPAKTNE PROFIILIMODAAL
+    // =====================================================================
+    function renderHeaderAppLogo() {
+      var containers = [
+        document.getElementById("header-logo-container"),
+        document.getElementById("push-icon-container")
+      ];
+      for (var i = 0; i < containers.length; i++) {
+        var container = containers[i];
+        if (!container) continue;
+        if (window.__KORI_ICON_URL__) {
+          var img = document.createElement("img");
+          img.src = window.__KORI_ICON_URL__;
+          img.alt = "Kori ikoon";
+          container.innerHTML = "";
+          container.appendChild(img);
+        } else {
+          container.innerHTML = '<span style="font-size:20px;">🛍️</span>';
+        }
+      }
+    }
+
+    function applyTheme(theme) {
+      var isDark = theme === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+      var btn = document.getElementById("theme-toggle-btn");
+      if (btn) btn.textContent = isDark ? "☀️" : "🌙";
+      var metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", isDark ? "#070d19" : "#10b981");
+    }
+
+    function toggleTheme() {
+      var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      var next = cur === "dark" ? "light" : "dark";
+      localStorage.setItem(STORAGE_KEYS.theme, next);
+      applyTheme(next);
+    }
+
+    function setAvatarCategory(cat, btnEl) {
+      state.avatarFilter = cat;
+      var btns = document.querySelectorAll("#avatar-filter-bar .avatar-cat-btn");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle("active", btns[i] === btnEl);
+      }
+      updateGlider("avatar-cat-glider", btnEl);
+      renderAvatarGrid();
+    }
+
+    function renderAvatarGrid() {
+      var grid = document.getElementById("avatar-picker-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      for (var i = 0; i < PROFILE_ICONS.length; i++) {
+        var entry = PROFILE_ICONS[i];
+        if (state.avatarFilter !== "all" && entry.cat !== state.avatarFilter) continue;
+        (function (iconChar) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "avatar-option" + (state.selectedModalAvatar === iconChar ? " selected" : "");
+          btn.textContent = iconChar;
+          btn.setAttribute("aria-label", "Vali ikoon " + iconChar);
+          btn.onclick = function () {
+            state.selectedModalAvatar = iconChar;
+            renderAvatarGrid();
+          };
+          grid.appendChild(btn);
+        })(entry.icon);
+      }
+    }
+
+    function openProfileModal() {
+      state.selectedModalAvatar = state.userAvatar || "🛒";
+      state.avatarFilter = "all";
+      var filterBtns = document.querySelectorAll("#avatar-filter-bar .avatar-cat-btn");
+      var allBtn = null;
+      for (var i = 0; i < filterBtns.length; i++) {
+        var isAll = filterBtns[i].getAttribute("data-acat") === "all";
+        filterBtns[i].classList.toggle("active", isAll);
+        if (isAll) allBtn = filterBtns[i];
+      }
+      document.getElementById("modal-name-input").value = state.userName || "";
+      document.getElementById("modal-title-input").value = state.listTitle || "Kori";
+      document.getElementById("modal-room-code-btn").textContent = "🏠 " + state.roomId + " (kopeeri kood)";
+      updateNotificationUiState();
+      renderAvatarGrid();
+      renderPresenceStrip();
+      document.getElementById("profile-modal-backdrop").classList.add("open");
+      requestAnimationFrame(function () {
+        updateGlider("avatar-cat-glider", allBtn);
+      });
+    }
+
+    function closeProfileModal() {
+      document.getElementById("profile-modal-backdrop").classList.remove("open");
+      localStorage.setItem(STORAGE_KEYS.onboarded, "1");
+    }
+
+    function saveProfileFromModal() {
+      var nameVal = document.getElementById("modal-name-input").value.trim();
+      state.userName = nameVal;
+      state.userAvatar = state.selectedModalAvatar || "🛒";
+
+      localStorage.setItem(STORAGE_KEYS.name, state.userName);
+      localStorage.setItem(STORAGE_KEYS.avatar, state.userAvatar);
+      localStorage.setItem(STORAGE_KEYS.onboarded, "1");
+
+      updateHeaderProfileLabel();
+      publishPresence();
+      closeProfileModal();
+      showToast("Profiil uuendatud: " + state.userAvatar + " " + (state.userName || "Pereliige"));
+    }
+
+    function updateHeaderProfileLabel() {
+      var el = document.getElementById("header-profile-label");
+      if (!el) return;
+      var namePart = state.userName || "Lisa nimi";
+      el.textContent = state.userAvatar + " " + namePart + " · " + state.roomId + " ✎";
+    }
+
+    function updateListTitleDisplay() {
+      var el = document.getElementById("list-title-display");
+      if (el) el.textContent = state.listTitle || "Kori";
+    }
+
+    function saveListTitleFromModal() {
+      var val = document.getElementById("modal-title-input").value.trim();
+      if (!val) val = "Kori";
+      state.listTitle = val;
+      state.listTitleUpdatedAt = Date.now();
+      updateListTitleDisplay();
+      saveMetaCache();
+      publishMeta();
+      showToast("Nimekirja pealkiri uuendatud");
+    }
+
+    function renderPresenceStrip() {
+      var strip = document.getElementById("presence-strip");
+      if (!strip) return;
+
+      var now = Date.now();
+      var list = [{
+        uid: state.userId,
+        name: state.userName || "Sina",
+        avatar: state.userAvatar || "🛒",
+        isMe: true
+      }];
+
+      Object.keys(state.members).forEach(function (uid) {
+        if (uid === state.userId) return;
+        var m = state.members[uid];
+        if (!m || (now - (m.updatedAt || 0)) > 1000 * 60 * 60 * 12) return;
+        list.push({
+          uid: uid,
+          name: m.name || "Pereliige",
+          avatar: m.avatar || "🛒",
+          isMe: false
+        });
+      });
+
+      strip.innerHTML = "";
+      for (var i = 0; i < list.length; i++) {
+        var mem = list[i];
+        var pill = document.createElement("span");
+        pill.className = "presence-pill" + (mem.isMe ? " is-me" : "");
+        pill.textContent = mem.avatar + " " + mem.name + (mem.isMe ? " (sina)" : "");
+        strip.appendChild(pill);
+      }
+    }
+
+    // =====================================================================
+    // 6. REAALAJAS MQTT SÜNKROON + OMAENDA KAJA SUMMUTAMINE + TEAVITUSED
+    // =====================================================================
+    function setSyncStatus(mode) {
+      var dot = document.getElementById("sync-dot");
+      if (dot) dot.className = "sync-dot" + (mode ? " " + mode : "");
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.itemsPrefix + state.roomId, JSON.stringify(state.items));
+      } catch (e) {}
+    }
+
+    function saveMetaCache() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEYS.metaPrefix + state.roomId,
+          JSON.stringify({ title: state.listTitle, updatedAt: state.listTitleUpdatedAt })
+        );
+      } catch (e) {}
+    }
+
+    function loadLocalCache(roomId) {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEYS.itemsPrefix + roomId);
+        state.items = raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        state.items = {};
+      }
+      try {
+        var mRaw = localStorage.getItem(STORAGE_KEYS.metaPrefix + roomId);
+        var meta = mRaw ? JSON.parse(mRaw) : null;
+        state.listTitle = (meta && meta.title) ? meta.title : "Kori";
+        state.listTitleUpdatedAt = (meta && meta.updatedAt) ? meta.updatedAt : 0;
+      } catch (e2) {
+        state.listTitle = "Kori";
+        state.listTitleUpdatedAt = 0;
+      }
+      updateListTitleDisplay();
+    }
+
+    function itemTopic(itemId) {
+      return "kori/v10/" + state.roomId + "/items/" + itemId;
+    }
+
+    function memberTopic(uid) {
+      return "kori/v10/" + state.roomId + "/members/" + uid;
+    }
+
+    function metaTopic() {
+      return "kori/v10/" + state.roomId + "/meta/info";
+    }
+
+    function recordLocalEcho(itemId, updatedAt) {
+      state.localEchoLedger[itemId] = {
+        updatedAt: Number(updatedAt) || 0,
+        expiresAt: Date.now() + 15000
+      };
+    }
+
+    function isOwnMqttEcho(incoming) {
+      if (!incoming || !incoming.id) return false;
+      if (incoming.senderUid && incoming.senderUid === state.userId) {
+        var existing = state.items[incoming.id];
+        if (existing && Number(existing.updatedAt) === Number(incoming.updatedAt)) {
+          return true;
+        }
+      }
+      var entry = state.localEchoLedger[incoming.id];
+      if (entry && Date.now() <= entry.expiresAt && entry.updatedAt === Number(incoming.updatedAt)) {
+        return true;
+      }
+      return false;
+    }
+
+    function publishPresence() {
+      var payload = {
+        uid: state.userId,
+        name: state.userName || "Pereliige",
+        avatar: state.userAvatar || "🛒",
+        updatedAt: Date.now()
+      };
+      state.members[state.userId] = payload;
+      renderPresenceStrip();
+
+      if (state.mqttBridge && state.mqttBridge.isConnected()) {
+        state.mqttBridge.publish(memberTopic(state.userId), JSON.stringify(payload), true);
+      }
+    }
+
+    function publishMeta() {
+      var payload = {
+        title: state.listTitle,
+        senderUid: state.userId,
+        updatedAt: state.listTitleUpdatedAt || Date.now()
+      };
+      if (state.mqttBridge && state.mqttBridge.isConnected()) {
+        state.mqttBridge.publish(metaTopic(), JSON.stringify(payload), true);
+      }
+    }
+
+    function publishItem(item, animateLayout) {
+      item.senderUid = state.userId;
+      recordLocalEcho(item.id, item.updatedAt);
+      state.items[item.id] = item;
+      saveLocalCache();
+      renderLists(animateLayout !== false);
+      renderQuickPickBar();
+
+      if (state.mqttBridge && state.mqttBridge.isConnected()) {
+        state.mqttBridge.publish(itemTopic(item.id), JSON.stringify(item), true);
+      }
+    }
+
+    function publishDeleteItem(itemId) {
+      var tombstone = {
+        id: itemId,
+        deleted: true,
+        senderUid: state.userId,
+        updatedAt: Date.now()
+      };
+      recordLocalEcho(itemId, tombstone.updatedAt);
+      state.items[itemId] = tombstone;
+      saveLocalCache();
+      renderLists(true);
+      renderQuickPickBar();
+
+      if (state.mqttBridge && state.mqttBridge.isConnected()) {
+        state.mqttBridge.publish(itemTopic(itemId), JSON.stringify(tombstone), true);
+      }
+    }
+
+    function connectMqtt() {
+      if (state.mqttBridge) {
+        state.mqttBridge.close();
+        state.mqttBridge = null;
+      }
+
+      var brokerUrl = BROKERS[state.brokerIdx % BROKERS.length];
+      setSyncStatus("");
+      var activeRoom = state.roomId;
+      state.initialHistorySynced = false;
+
+      state.mqttBridge = createBinaryMqttClient(
+        brokerUrl,
+        "kori10_" + state.userId + "_" + Math.floor(Math.random() * 9999),
+        {
+          onConnect: function () {
+            if (state.roomId !== activeRoom) return;
+            setSyncStatus("online");
+            state.mqttBridge.subscribe("kori/v10/" + state.roomId + "/items/+");
+            state.mqttBridge.subscribe("kori/v10/" + state.roomId + "/members/+");
+            state.mqttBridge.subscribe("kori/v10/" + state.roomId + "/meta/+");
+            publishPresence();
+            if (state.listTitleUpdatedAt > 0) publishMeta();
+            setTimeout(function () {
+              state.initialHistorySynced = true;
+            }, 1400);
+          },
+          onMessage: function (topic, str) {
+            var parts = topic.split("/");
+            var topicRoom = parts[2];
+            var kind = parts[3];
+            var entityId = parts[4];
+            if (topicRoom !== state.roomId || !entityId || !str) return;
+
+            try {
+              var incoming = JSON.parse(str);
+              if (!incoming) return;
+
+              if (kind === "items" && incoming.id) {
+                if (isOwnMqttEcho(incoming)) return;
+
+                var existing = state.items[incoming.id];
+                var incTime = Number(incoming.updatedAt) || 0;
+                var extTime = existing ? (Number(existing.updatedAt) || 0) : -1;
+                if (!existing || incTime > extTime) {
+                  var isBrandNewFromOther =
+                    !existing &&
+                    !incoming.deleted &&
+                    incoming.senderUid &&
+                    incoming.senderUid !== state.userId &&
+                    state.initialHistorySynced &&
+                    !state.notifiedIds[incoming.id];
+
+                  state.items[incoming.id] = incoming;
+                  saveLocalCache();
+                  renderLists(true);
+                  renderQuickPickBar();
+
+                  if (isBrandNewFromOther) {
+                    state.notifiedIds[incoming.id] = true;
+                    var who = incoming.addedBy || "Pereliige";
+                    var qtyStr = (incoming.qty && incoming.qty > 1) ? " (" + incoming.qty + " tk)" : "";
+                    sendPhoneNotification(
+                      "Kori · " + who + " lisas toote",
+                      incoming.name + qtyStr + (incoming.category ? " · " + incoming.category : "")
+                    );
+                  }
+                }
+              } else if (kind === "members" && incoming.uid) {
+                if (incoming.uid === state.userId) return;
+                state.members[incoming.uid] = incoming;
+                renderPresenceStrip();
+              } else if (kind === "meta" && incoming.title) {
+                if (incoming.senderUid === state.userId) return;
+                var mTime = Number(incoming.updatedAt) || 0;
+                if (mTime > state.listTitleUpdatedAt) {
+                  state.listTitle = incoming.title;
+                  state.listTitleUpdatedAt = mTime;
+                  saveMetaCache();
+                  updateListTitleDisplay();
+                }
+              }
+            } catch (err) {}
+          },
+          onError: function () {
+            state.brokerIdx++;
+            setSyncStatus("offline");
+          },
+          onOffline: function () {
+            setSyncStatus("offline");
+          }
+        }
+      );
+    }
+
+    function setRoom(roomId, updateUrl) {
+      var cleanRoom = String(roomId || "").toUpperCase().replace(/[^A-Z0-9\-]/g, "");
+      if (!cleanRoom) cleanRoom = generateRoomCode();
+
+      state.roomId = cleanRoom;
+      state.members = {};
+      state.localEchoLedger = {};
+      localStorage.setItem(STORAGE_KEYS.room, cleanRoom);
+      updateHeaderProfileLabel();
+
+      if (updateUrl && window.history && window.history.replaceState) {
+        try {
+          var url = new URL(window.location.href);
+          url.searchParams.set("room", cleanRoom);
+          window.history.replaceState({}, "", url.toString());
+        } catch (e) {}
+      }
+
+      loadLocalCache(cleanRoom);
+      renderPresenceStrip();
+      renderLists(false);
+      renderQuickPickBar();
+      connectMqtt();
+    }
+
+    function copyRoomCode() {
+      copyTextToClipboard(state.roomId);
+      showToast("Pere kood kopeeritud: " + state.roomId);
+    }
+
+    function shareRoomLink() {
+      var shareUrl = window.location.href;
+      try {
+        var u = new URL(window.location.href);
+        u.searchParams.set("room", state.roomId);
+        shareUrl = u.toString();
+      } catch (e) {}
+
+      if (navigator.share) {
+        navigator.share({
+          title: state.listTitle || "Kori — Pere poenimekiri",
+          text: "Liitu meie pere poenimekirjaga Kori (kood: " + state.roomId + "):",
+          url: shareUrl
+        }).catch(function () {});
+        return;
+      }
+
+      copyTextToClipboard(shareUrl);
+      showToast("Pere kutse link kopeeritud lõikelauale!");
+    }
+
+    function joinCustomRoom() {
+      var val = document.getElementById("join-room-input").value.trim().toUpperCase();
+      if (!val) {
+        showToast("Sisesta pere kood!");
+        return;
+      }
+      if (val.indexOf("KORI-") !== 0 && /^[0-9]{4}$/.test(val)) {
+        val = "KORI-" + val;
+      }
+      document.getElementById("join-room-input").value = "";
+      closeProfileModal();
+      setRoom(val, true);
+      showToast("Liitusid nimekirjaga " + val);
+    }
+
+    function createNewRoom() {
+      var nextCode = generateRoomCode();
+      closeProfileModal();
+      setRoom(nextCode, true);
+      showToast("Uus pere nimekiri loodud: " + nextCode);
+    }
+
+    // =====================================================================
+    // 7. KATEGOORIATUVASTUS, KIIRVALIKUD (TÜHJENDAB OTSINGU!) JA LISAMINE
+    // =====================================================================
+    function detectCategory(nameStr) {
+      var lower = String(nameStr || "").toLowerCase().trim();
+      if (!lower) return "Muu";
+
+      for (var d = 0; d < EXTENDED_FOOD_DB.length; d++) {
+        if (EXTENDED_FOOD_DB[d].name.toLowerCase() === lower) {
+          return EXTENDED_FOOD_DB[d].cat;
+        }
+      }
+
+      for (var i = 0; i < CATEGORY_KEYWORDS.length; i++) {
+        var entry = CATEGORY_KEYWORDS[i];
+        for (var j = 0; j < entry.words.length; j++) {
+          if (lower.indexOf(entry.words[j]) !== -1) {
+            return entry.cat;
+          }
+        }
+      }
+      return "Muu";
+    }
+
+    function renderQuickPickBar() {
+      var wrap = document.getElementById("smart-suggestions");
+      if (!wrap) return;
+
+      var inputEl = document.getElementById("item-name-input");
+      var query = inputEl ? inputEl.value.trim().toLowerCase() : "";
+
+      var activeQtyByName = {};
+      Object.values(state.items || {}).forEach(function (it) {
+        if (!it || it.deleted || it.checked) return;
+        var key = String(it.name || "").trim().toLowerCase();
+        activeQtyByName[key] = (activeQtyByName[key] || 0) + (it.qty || 1);
+      });
+
+      var pool = [];
+      if (!query) {
+        pool = PRIMARY_QUICK_PICKS;
+      } else {
+        var seen = {};
+        for (var i = 0; i < EXTENDED_FOOD_DB.length; i++) {
+          var item = EXTENDED_FOOD_DB[i];
+          var low = item.name.toLowerCase();
+          if (low.indexOf(query) !== -1 && !seen[low]) {
+            seen[low] = true;
+            pool.push(item);
+          }
+        }
+        if (pool.length === 0) pool = PRIMARY_QUICK_PICKS.slice(0, 8);
+      }
+
+      wrap.innerHTML = "";
+      for (var p = 0; p < pool.length; p++) {
+        (function (entry) {
+          var qCount = activeQtyByName[entry.name.toLowerCase()] || 0;
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quick-chip" + (qCount > 0 ? " in-cart" : "");
+          btn.onclick = function () {
+            var nameInp = document.getElementById("item-name-input");
+            var noteInp = document.getElementById("item-note-input");
+            var catSel = document.getElementById("item-cat-select");
+            var typedNote = noteInp ? noteInp.value.trim() : "";
+
+            if (nameInp) nameInp.value = "";
+            if (noteInp) noteInp.value = "";
+            state.categoryManuallyPicked = false;
+            if (catSel) catSel.value = "Muu";
+
+            addOrIncrementProduct(entry.name, typedNote, entry.cat);
+          };
+
+          var labelSpan = document.createElement("span");
+          labelSpan.textContent = entry.emoji + " " + entry.name;
+          btn.appendChild(labelSpan);
+
+          if (qCount > 0) {
+            var badge = document.createElement("span");
+            badge.className = "quick-chip-badge";
+            badge.textContent = String(qCount);
+            btn.appendChild(badge);
+          }
+
+          wrap.appendChild(btn);
+        })(pool[p]);
+      }
+    }
+
+    function handleNameTyping() {
+      var nameVal = document.getElementById("item-name-input").value;
+      if (!state.categoryManuallyPicked) {
+        document.getElementById("item-cat-select").value = detectCategory(nameVal);
+      }
+      renderQuickPickBar();
+    }
+
+    function handleNameKeydown(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleAddItem(e);
+      }
+    }
+
+    function addOrIncrementProduct(rawName, rawNote, explicitCat) {
+      var cleanName = String(rawName || "").trim();
+      if (!cleanName) return;
+
+      var normalized = cleanName.toLowerCase();
+      var chosenCat = explicitCat || detectCategory(cleanName);
+      var authorLabel = state.userAvatar + " " + (state.userName || "Pereliige");
+      var now = Date.now();
+
+      // Kui kategooria oli kokku volditud, ava see uue toote lisamisel
+      if (state.collapsedCategories[chosenCat]) {
+        state.collapsedCategories[chosenCat] = false;
+        try {
+          localStorage.setItem(STORAGE_KEYS.collapsed, JSON.stringify(state.collapsedCategories));
+        } catch (e) {}
+      }
+
+      var existingKeys = Object.keys(state.items || {});
+      for (var i = 0; i < existingKeys.length; i++) {
+        var it = state.items[existingKeys[i]];
+        if (!it || it.deleted || it.checked) continue;
+        if (String(it.name || "").trim().toLowerCase() === normalized) {
+          var nextNote = rawNote
+            ? (it.note ? it.note + ", " + rawNote : rawNote)
+            : it.note;
+          var updated = Object.assign({}, it, {
+            qty: (it.qty || 1) + 1,
+            note: nextNote,
+            updatedAt: now
+          });
+          publishItem(updated, false);
+          showToast("+1 " + updated.name + " (kokku " + updated.qty + ")");
+          return;
+        }
+      }
+
+      var newItem = {
+        id: "it_" + now + "_" + Math.random().toString(36).slice(2, 6),
+        name: cleanName.charAt(0).toUpperCase() + cleanName.slice(1),
+        note: String(rawNote || "").trim(),
+        category: chosenCat,
+        qty: 1,
+        checked: false,
+        addedBy: authorLabel,
+        reactions: {},
+        createdAt: now,
+        updatedAt: now,
+        deleted: false
+      };
+
+      publishItem(newItem, true);
+      showToast("Lisatud: " + newItem.name + " (" + chosenCat + ")");
+    }
+
+    function handleAddItem(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      var nameInput = document.getElementById("item-name-input");
+      var noteInput = document.getElementById("item-note-input");
+      var catSelect = document.getElementById("item-cat-select");
+
+      var nameVal = nameInput.value.trim();
+      var noteVal = noteInput.value.trim();
+      if (!nameVal) {
+        nameInput.focus();
+        return;
+      }
+
+      var chosenCat = state.categoryManuallyPicked ? catSelect.value : detectCategory(nameVal);
+
+      nameInput.value = "";
+      noteInput.value = "";
+      state.categoryManuallyPicked = false;
+      catSelect.value = "Muu";
+
+      addOrIncrementProduct(nameVal, noteVal, chosenCat);
+    }
+
+    function toggleItemChecked(itemId) {
+      var item = state.items[itemId];
+      if (!item || item.deleted) return;
+      var updated = Object.assign({}, item, {
+        checked: !item.checked,
+        updatedAt: Date.now()
+      });
+      publishItem(updated, true);
+    }
+
+    function changeItemQty(itemId, delta) {
+      var item = state.items[itemId];
+      if (!item || item.deleted) return;
+      var nextQty = (item.qty || 1) + delta;
+      if (nextQty <= 0) {
+        publishDeleteItem(itemId);
+        return;
+      }
+      var updated = Object.assign({}, item, {
+        qty: nextQty,
+        updatedAt: Date.now()
+      });
+      publishItem(updated, false);
+    }
+
+    function spawnFloatingEmoji(emoji, btnEl) {
+      var rect = btnEl.getBoundingClientRect();
+      var particle = document.createElement("div");
+      particle.className = "floating-emoji";
+      particle.textContent = emoji;
+      particle.style.left = (rect.left + rect.width / 2) + "px";
+      particle.style.top = (rect.top + rect.height / 2) + "px";
+      document.body.appendChild(particle);
+      setTimeout(function () {
+        if (particle.parentNode) particle.parentNode.removeChild(particle);
+      }, 900);
+    }
+
+    function toggleReaction(itemId, emoji, btnEl) {
+      var item = state.items[itemId];
+      if (!item || item.deleted) return;
+
+      var nextReactions = Object.assign({}, item.reactions || {});
+      var list = Array.isArray(nextReactions[emoji]) ? nextReactions[emoji].slice() : [];
+      var idx = list.indexOf(state.userId);
+
+      if (idx === -1) {
+        list.push(state.userId);
+        if (btnEl) spawnFloatingEmoji(emoji, btnEl);
+      } else {
+        list.splice(idx, 1);
+      }
+
+      if (list.length > 0) nextReactions[emoji] = list;
+      else delete nextReactions[emoji];
+
+      var updated = Object.assign({}, item, {
+        reactions: nextReactions,
+        updatedAt: Date.now()
+      });
+      publishItem(updated, false);
+    }
+
+    function handleClearBought() {
+      var btn = document.getElementById("clear-bought-btn");
+      if (!state.clearBoughtArmed) {
+        state.clearBoughtArmed = true;
+        btn.classList.add("armed");
+        btn.textContent = "Puuduta uuesti";
+        clearTimeout(btn._armTimer);
+        btn._armTimer = setTimeout(function () {
+          state.clearBoughtArmed = false;
+          btn.classList.remove("armed");
+          btn.textContent = "Tühjenda ostetud";
+        }, 3000);
+        return;
+      }
+
+      state.clearBoughtArmed = false;
+      btn.classList.remove("armed");
+      btn.textContent = "Tühjenda ostetud";
+
+      Object.keys(state.items).forEach(function (id) {
+        var it = state.items[id];
+        if (it && !it.deleted && it.checked) {
+          publishDeleteItem(id);
+        }
+      });
+      showToast("Ostetud tooted tühjendati");
+    }
+
+    function handleClearAll() {
+      var btn = document.getElementById("clear-all-btn");
+      if (!state.clearAllArmed) {
+        state.clearAllArmed = true;
+        btn.classList.add("armed");
+        btn.textContent = "Kinnita?";
+        clearTimeout(btn._armTimer);
+        btn._armTimer = setTimeout(function () {
+          state.clearAllArmed = false;
+          btn.classList.remove("armed");
+          btn.textContent = "Kustuta kõik";
+        }, 3000);
+        return;
+      }
+
+      state.clearAllArmed = false;
+      btn.classList.remove("armed");
+      btn.textContent = "Kustuta kõik";
+
+      Object.keys(state.items).forEach(function (id) {
+        var it = state.items[id];
+        if (it && !it.deleted) {
+          publishDeleteItem(id);
+        }
+      });
+      showToast("Kogu poenimekiri kustutati");
+    }
+
+    // =====================================================================
+    // 8. ÕHULISE TOOTEKAARDI EHITAMINE, KOKKUVOLDITAVAD GRUPID & RECONCILIATION
+    // =====================================================================
+    function buildItemCardElement(item) {
+      var card = document.createElement("div");
+      card.className = "item-card" + (item.checked ? " is-bought" : "");
+      card.setAttribute("data-item-id", item.id);
+
+      var headerRow = document.createElement("div");
+      headerRow.className = "item-header-row";
+
+      var checkBtn = document.createElement("button");
+      checkBtn.type = "button";
+      checkBtn.className = "check-btn";
+      checkBtn.setAttribute("aria-label", item.checked ? "Märgi ostmata" : "Märgi ostetuks");
+      checkBtn.onclick = function () { toggleItemChecked(item.id); };
+
+      var checkBoxVis = document.createElement("span");
+      checkBoxVis.className = "check-box-visual";
+      checkBoxVis.textContent = item.checked ? "✓" : "";
+      checkBtn.appendChild(checkBoxVis);
+
+      var titleArea = document.createElement("div");
+      titleArea.className = "item-title-area";
+      titleArea.ondblclick = function () { toggleItemChecked(item.id); };
+
+      var nameEl = document.createElement("div");
+      nameEl.className = "item-name";
+      nameEl.textContent = item.name;
+      titleArea.appendChild(nameEl);
+
+      if (item.note) {
+        var noteEl = document.createElement("div");
+        noteEl.className = "item-note";
+        noteEl.textContent = item.note;
+        titleArea.appendChild(noteEl);
+      }
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "del-item-btn";
+      delBtn.setAttribute("aria-label", "Kustuta toode");
+      delBtn.textContent = "✕";
+      delBtn.onclick = function () { publishDeleteItem(item.id); };
+
+      headerRow.appendChild(checkBtn);
+      headerRow.appendChild(titleArea);
+      headerRow.appendChild(delBtn);
+      card.appendChild(headerRow);
+
+      var subRow = document.createElement("div");
+      subRow.className = "item-sub-row";
+
+      var meta = document.createElement("div");
+      meta.className = "item-meta";
+
+      var catSpan = document.createElement("span");
+      catSpan.className = "cat-tag";
+      catSpan.textContent = item.category || "Muu";
+      meta.appendChild(catSpan);
+
+      var whoSpan = document.createElement("span");
+      whoSpan.className = "who-tag";
+      whoSpan.textContent = item.addedBy || "🛒 Pereliige";
+      meta.appendChild(whoSpan);
+
+      var qtyBox = document.createElement("div");
+      qtyBox.className = "qty-box";
+
+      var minusBtn = document.createElement("button");
+      minusBtn.type = "button";
+      minusBtn.className = "qty-btn";
+      minusBtn.setAttribute("aria-label", "Vähenda kogust");
+      minusBtn.textContent = "−";
+      minusBtn.onclick = function () { changeItemQty(item.id, -1); };
+
+      var qtyVal = document.createElement("span");
+      qtyVal.className = "qty-val";
+      qtyVal.textContent = String(item.qty || 1);
+
+      var plusBtn = document.createElement("button");
+      plusBtn.type = "button";
+      plusBtn.className = "qty-btn";
+      plusBtn.setAttribute("aria-label", "Suurenda kogust");
+      plusBtn.textContent = "+";
+      plusBtn.onclick = function () { changeItemQty(item.id, 1); };
+
+      qtyBox.appendChild(minusBtn);
+      qtyBox.appendChild(qtyVal);
+      qtyBox.appendChild(plusBtn);
+
+      subRow.appendChild(meta);
+      subRow.appendChild(qtyBox);
+      card.appendChild(subRow);
+
+      var reactRow = document.createElement("div");
+      reactRow.className = "reactions-row";
+
+      for (var i = 0; i < REACTION_EMOJIS.length; i++) {
+        (function (em) {
+          var users = (item.reactions && Array.isArray(item.reactions[em])) ? item.reactions[em] : [];
+          var isMine = users.indexOf(state.userId) !== -1;
+          var rBtn = document.createElement("button");
+          rBtn.type = "button";
+          rBtn.className = "react-btn" + (isMine ? " active" : "");
+          rBtn.textContent = users.length > 0 ? em + " " + users.length : em;
+          rBtn.onclick = function () { toggleReaction(item.id, em, rBtn); };
+          reactRow.appendChild(rBtn);
+        })(REACTION_EMOJIS[i]);
+      }
+
+      card.appendChild(reactRow);
+      return card;
+    }
+
+    function reconcileCardContainer(container, itemsArr, animateNew, newlyMountedIds) {
+      if (!container) return;
+
+      var existingMap = {};
+      var children = Array.from(container.children);
+      for (var i = 0; i < children.length; i++) {
+        var id = children[i].getAttribute("data-item-id");
+        if (id) existingMap[id] = children[i];
+      }
+
+      var wantedIds = {};
+      for (var j = 0; j < itemsArr.length; j++) {
+        var it = itemsArr[j];
+        wantedIds[it.id] = true;
+        var sig = JSON.stringify({
+          n: it.name,
+          o: it.note,
+          c: it.category,
+          q: it.qty,
+          b: it.checked,
+          a: it.addedBy,
+          r: it.reactions
+        });
+
+        var currentNode = existingMap[it.id];
+        if (!currentNode) {
+          var newNode = buildItemCardElement(it);
+          newNode.setAttribute("data-sig", sig);
+          container.insertBefore(newNode, container.children[j] || null);
+          if (animateNew) {
+            if (newlyMountedIds) newlyMountedIds[it.id] = true;
+            animateCardMount(newNode);
+          }
+        } else {
+          if (currentNode.getAttribute("data-sig") !== sig) {
+            var updatedNode = buildItemCardElement(it);
+            updatedNode.setAttribute("data-sig", sig);
+            container.replaceChild(updatedNode, currentNode);
+            currentNode = updatedNode;
+          }
+          if (container.children[j] !== currentNode) {
+            container.insertBefore(currentNode, container.children[j] || null);
+          }
+        }
+      }
+
+      Object.keys(existingMap).forEach(function (oldId) {
+        if (!wantedIds[oldId] && existingMap[oldId].parentNode === container) {
+          container.removeChild(existingMap[oldId]);
+        }
+      });
+    }
+
+    function renderCategoryGroupedActiveList(container, activeItems, emptyMsg, animateNew, newlyMountedIds) {
+      if (!container) return;
+
+      if (activeItems.length === 0) {
+        container.innerHTML = '<div class="empty-state">' + emptyMsg + "</div>";
+        return;
+      }
+
+      var emptyEl = container.querySelector(".empty-state");
+      if (emptyEl) container.removeChild(emptyEl);
+
+      // Rühmitame kategooriate kaupa kindlas järjekorras
+      var groupsMap = {};
+      for (var i = 0; i < activeItems.length; i++) {
+        var cat = activeItems[i].category || "Muu";
+        if (!groupsMap[cat]) groupsMap[cat] = [];
+        groupsMap[cat].push(activeItems[i]);
+      }
+
+      var orderedCats = [];
+      for (var c = 0; c < CATEGORY_ORDER.length; c++) {
+        if (groupsMap[CATEGORY_ORDER[c]]) orderedCats.push(CATEGORY_ORDER[c]);
+      }
+      Object.keys(groupsMap).forEach(function (k) {
+        if (orderedCats.indexOf(k) === -1) orderedCats.push(k);
+      });
+
+      var existingBoxes = {};
+      var boxChildren = Array.from(container.children);
+      for (var b = 0; b < boxChildren.length; b++) {
+        var catAttr = boxChildren[b].getAttribute("data-cat-box");
+        if (catAttr) existingBoxes[catAttr] = boxChildren[b];
+      }
+
+      var wantedCats = {};
+      for (var g = 0; g < orderedCats.length; g++) {
+        var catName = orderedCats[g];
+        wantedCats[catName] = true;
+        var groupItems = groupsMap[catName];
+        var box = existingBoxes[catName];
+
+        if (!box) {
+          box = document.createElement("div");
+          box.className = "cat-group-box" + (state.collapsedCategories[catName] ? " collapsed" : "");
+          box.setAttribute("data-cat-box", catName);
+
+          var headBtn = document.createElement("button");
+          headBtn.type = "button";
+          headBtn.className = "cat-group-header";
+          (function (cn) {
+            headBtn.onclick = function () { toggleCategoryCollapse(cn); };
+          })(catName);
+
+          var leftDiv = document.createElement("div");
+          leftDiv.className = "cat-group-left";
+
+          var titleSpan = document.createElement("span");
+          titleSpan.className = "cat-group-title";
+          titleSpan.textContent = (CATEGORY_EMOJIS[catName] || "📦") + " " + catName;
+
+          var badgeSpan = document.createElement("span");
+          badgeSpan.className = "cat-group-badge";
+
+          leftDiv.appendChild(titleSpan);
+          leftDiv.appendChild(badgeSpan);
+
+          var chevSpan = document.createElement("span");
+          chevSpan.className = "cat-group-chevron";
+          chevSpan.textContent = "▼";
+
+          headBtn.appendChild(leftDiv);
+          headBtn.appendChild(chevSpan);
+
+          var wrapDiv = document.createElement("div");
+          wrapDiv.className = "cat-group-body-wrap";
+
+          var innerDiv = document.createElement("div");
+          innerDiv.className = "cat-group-body-inner";
+
+          var listDiv = document.createElement("div");
+          listDiv.className = "item-list";
+
+          innerDiv.appendChild(listDiv);
+          wrapDiv.appendChild(innerDiv);
+          box.appendChild(headBtn);
+          box.appendChild(wrapDiv);
+
+          container.insertBefore(box, container.children[g] || null);
+        } else {
+          box.classList.toggle("collapsed", !!state.collapsedCategories[catName]);
+          if (container.children[g] !== box) {
+            container.insertBefore(box, container.children[g] || null);
+          }
+        }
+
+        var badgeEl = box.querySelector(".cat-group-badge");
+        if (badgeEl) badgeEl.textContent = String(groupItems.length);
+
+        var itemsContainer = box.querySelector(".item-list");
+        reconcileCardContainer(itemsContainer, groupItems, animateNew, newlyMountedIds);
+      }
+
+      Object.keys(existingBoxes).forEach(function (oldCat) {
+        if (!wantedCats[oldCat] && existingBoxes[oldCat].parentNode === container) {
+          container.removeChild(existingBoxes[oldCat]);
+        }
+      });
+    }
+
+    function renderLists(animateLayout) {
+      var prevRects = animateLayout ? captureCardRects() : null;
+      var newlyMountedIds = {};
+
+      var all = Object.values(state.items || {});
+      var active = [];
+      var bought = [];
+      var totalLive = 0;
+
+      for (var i = 0; i < all.length; i++) {
+        var item = all[i];
+        if (!item || item.deleted) continue;
+        totalLive++;
+
+        if (state.activeCategoryFilter !== "all" && (item.category || "Muu") !== state.activeCategoryFilter) {
+          continue;
+        }
+
+        if (item.checked) bought.push(item);
+        else active.push(item);
+      }
+
+      active.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+      bought.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+
+      document.getElementById("active-count-label").textContent = "Vaja osta (" + active.length + ")";
+      document.getElementById("clear-all-btn").style.display = totalLive > 0 ? "inline-block" : "none";
+
+      var emptyMsg = state.activeCategoryFilter === "all"
+        ? "Ostukorv on praegu tühi! Puuduta alt kiirvalikut (nt Lemmikkook, Piim) 🛒"
+        : "Selles kategoorias pole praegu ühtegi toodet.";
+
+      renderCategoryGroupedActiveList(
+        document.getElementById("active-items-list"),
+        active,
+        emptyMsg,
+        animateLayout,
+        newlyMountedIds
+      );
+
+      var boughtSection = document.getElementById("bought-section");
+      if (bought.length > 0) {
+        boughtSection.style.display = "block";
+        document.getElementById("bought-count-label").textContent = "Korvis / ostetud (" + bought.length + ")";
+        reconcileCardContainer(document.getElementById("bought-items-list"), bought, animateLayout, newlyMountedIds);
+      } else {
+        boughtSection.style.display = "none";
+        document.getElementById("bought-items-list").innerHTML = "";
+      }
+
+      if (animateLayout && prevRects) {
+        playFlipAnimation(prevRects, newlyMountedIds);
+      }
+    }
+
+    // =====================================================================
+    // 9. KÄIVITAMINE JA AKNA SUURUSE SÜNKRONISEERIMINE
+    // =====================================================================
+    window.addEventListener("DOMContentLoaded", function () {
+      renderHeaderAppLogo();
+
+      var savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "light";
+      applyTheme(savedTheme);
+
+      try {
+        var savedCollapsed = localStorage.getItem(STORAGE_KEYS.collapsed);
+        state.collapsedCategories = savedCollapsed ? JSON.parse(savedCollapsed) : {};
+      } catch (e) {
+        state.collapsedCategories = {};
+      }
+
+      state.userId = localStorage.getItem(STORAGE_KEYS.uid) || generateUid();
+      localStorage.setItem(STORAGE_KEYS.uid, state.userId);
+
+      state.userName = localStorage.getItem(STORAGE_KEYS.name) || "";
+      state.userAvatar = localStorage.getItem(STORAGE_KEYS.avatar) || "🛒";
+
+      document.getElementById("item-cat-select").addEventListener("change", function () {
+        state.categoryManuallyPicked = true;
+      });
+
+      var urlRoom = "";
+      try {
+        urlRoom = new URL(window.location.href).searchParams.get("room") || "";
+      } catch (e) {}
+
+      var initialRoom = urlRoom || localStorage.getItem(STORAGE_KEYS.room) || generateRoomCode();
+      setRoom(initialRoom, true);
+      renderQuickPickBar();
+      initInstallBanner();
+      updateNotificationUiState();
+
+      requestAnimationFrame(function () {
+        updateGlider("cat-filter-glider", document.querySelector("#cat-filter-bar .cat-filter-btn.active"));
+      });
+
+      if (!state.userName && !localStorage.getItem(STORAGE_KEYS.onboarded)) {
+        setTimeout(openProfileModal, 450);
+      }
+    });
+
+    window.addEventListener("resize", function () {
+      updateGlider("cat-filter-glider", document.querySelector("#cat-filter-bar .cat-filter-btn.active"));
+      updateGlider("avatar-cat-glider", document.querySelector("#avatar-filter-bar .avatar-cat-btn.active"));
+    });
+  </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+  const KORI_FCM_CONFIG = {
+    apiKey: "AIzaSyC5UTZd2sCzA_JKdZcviOlgdCwZJTQAfu0",
+    authDomain: "kori-push.firebaseapp.com",
+    projectId: "kori-push",
+    storageBucket: "kori-push.firebasestorage.app",
+    messagingSenderId: "298453478684",
+    appId: "1:298453478684:web:04d538cbc994596e64ded9",
+    databaseURL: "https://kori-push-default-rtdb.europe-west1.firebasedatabase.app"
+  };
+  const KORI_VAPID_KEY = "BKucyXoQhH5kOKJhPRwVl2Py8OTRQqVf1h_PqBbJqiLiF1-y2UEtPqoJ7RTPxupxDc2l2lPfiwSto7aAPblmNWE";
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(KORI_FCM_CONFIG);
+  }
+  const koriDb = firebase.database();
+  const koriMessaging = firebase.messaging();
+  window.koriFcmToken = null;
+
+  function getKoriRoomId() {
+    try {
+      const s = JSON.parse(localStorage.getItem('kori_state') || '{}');
+      if (s && s.roomId) return String(s.roomId);
+    } catch (e) {}
+    return 'default';
+  }
+
+  async function initKoriPush() {
+    if (!('serviceWorker' in navigator) || !('Notification' in window)) return;
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return;
+    const reg = await navigator.serviceWorker.register('./sw.js');
+    const token = await koriMessaging.getToken({
+      vapidKey: KORI_VAPID_KEY,
+      serviceWorkerRegistration: reg
+    });
+    if (token) {
+      window.koriFcmToken = token;
+      const roomId = getKoriRoomId();
+      const safeKey = token.replace(/[.#$\[\]]/g, '_').slice(-32);
+      await koriDb.ref(`rooms/${roomId}/tokens/${safeKey}`).set(token);
+      console.log('Kori FCM token salvestatud:', roomId);
+    }
+  }
+
+  window.sendKoriPush = async function(title, body) {
+    try {
+      const res = await fetch('/.netlify/functions/send-push', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roomId: getKoriRoomId(),
+          title: title || 'Kori 🛒',
+          body: body || 'Poenimekirja lisati uus toode!',
+          senderToken: window.koriFcmToken || ''
+        })
+      });
+      return await res.json();
+    } catch (err) {
+      console.error('Push viga:', err);
+      return { error: err.message };
+    }
+  };
+
+  window.addEventListener('load', () => {
+    initKoriPush().catch((err) => console.error('FCM init viga:', err));
+  });
+</script>
+</body>
+</html>
