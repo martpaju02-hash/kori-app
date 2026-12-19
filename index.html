@@ -3377,6 +3377,9 @@
       };
 
       publishItem(newItem, true);
+      if (typeof window.sendKoriPush === 'function') {
+  window.sendKoriPush('Kori 🛒', 'Poenimekirja lisati: ' + newItem.name);
+}
       showToast("Lisatud: " + newItem.name + " (" + chosenCat + ")");
     }
 
