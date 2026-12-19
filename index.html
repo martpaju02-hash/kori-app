@@ -3956,7 +3956,7 @@
     }
   }
 
-  window.sendKoriPush = async function(title, body) {
+window.sendKoriPush = async function(title, body) {
     try {
       const res = await fetch('/.netlify/functions/send-push', {
         method: 'POST',
@@ -3976,7 +3976,25 @@
   };
 
   window.addEventListener('load', () => {
-    initKoriPush().catch((err) => console.error('FCM init viga:', err));
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'granted') {
+      initKoriPush().catch((err) => console.error('FCM init viga:', err));
+      return;
+    }
+    if (Notification.permission === 'default') {
+      const btn = document.createElement('button');
+      btn.textContent = '🔔 Luba teavitused';
+      btn.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:9999;padding:12px 16px;border:none;border-radius:12px;background:#10b981;color:#fff;font-weight:600;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,0.2);cursor:pointer;';
+      btn.onclick = async () => {
+        btn.remove();
+        try {
+          await initKoriPush();
+        } catch (err) {
+          console.error('FCM init viga:', err);
+        }
+      };
+      document.body.appendChild(btn);
+    }
   });
 </script>
 </body>
