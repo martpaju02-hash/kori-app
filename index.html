@@ -3932,7 +3932,7 @@
       const params = new URLSearchParams(window.location.search);
       const roomFromUrl = params.get('room');
       if (roomFromUrl) return roomFromUrl.trim();
-      const s = JSON.parse(localStorage.getItem('kori_state') || '{}');
+      const s = JSON.parse(localStorage.getItem('kori_v10_room_id'));
       if (s && s.roomId) return String(s.roomId).trim();
     } catch (e) {}
     return 'default';
